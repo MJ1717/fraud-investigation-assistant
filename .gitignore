@@ -1,0 +1,13 @@
+# Local planning documents and progress notes
+/overview.md
+/progress.md
+/1_scope_and_contracts_plan.md
+/2_project_foundation_plan.md
+/3_data_and_evaluation_design_plan.md
+/4_message_classifier_plan.md
+/5_url_classifier_plan.md
+/6_backend_and_case_tools_plan.md
+/7_dspy_agent_plan.md
+/8_chat_and_review_ui_plan.md
+/9_system_evaluation_plan.md
+/10_demo_and_handoff_plan.md
