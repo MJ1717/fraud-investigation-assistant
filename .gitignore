@@ -1,6 +1,10 @@
 # Local planning documents and progress notes
 /overview.md
 /progress.md
+/models_requirements.md
+/docs/decisions.md
+/docs/api.md
+/docs/tool-contracts.md
 /1_scope_and_contracts_plan.md
 /2_project_foundation_plan.md
 /3_data_and_evaluation_design_plan.md
@@ -11,3 +15,37 @@
 /8_chat_and_review_ui_plan.md
 /9_system_evaluation_plan.md
 /10_demo_and_handoff_plan.md
+
+# Imported course template rules
+# Data is downloaded by code, never committed.
+data/*
+!data/README.md
+
+# Tokens and credentials. If one of these ever shows up in `git status`, stop.
+kaggle.json
+.env
+*.token
+
+# Archives and large model files
+*.zip
+*.tar.gz
+*.h5
+*.pkl
+*.pt
+*.pth
+*.ckpt
+checkpoints/
+# Small weights that the demo needs can live in models/; see models/README.md
+!models/*.json
+!models/*.npy
+!models/*.pt
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Gradio
+flagged/
+.gradio/
