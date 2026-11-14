@@ -1,7 +1,7 @@
 # Project Proposal (Deliverable 1)
 
-Team:  
-Track:  
+Team:  Phishing Links
+Track:  6
 
 Write under each heading, keep the whole thing to one page, then export to
 `reports/Project Proposal.pdf` and push both files. The deliverable document
@@ -9,8 +9,9 @@ says what each part needs; the one-line reminders here are just that.
 
 ## 1. Problem Statement
 
-Three or four sentences: what you predict, from what information, which
-decision the score feeds and who acts on it.
+Every time a link is navigated, we assign the probability of that the URL is malicious.
+The elemets used to detect the risk is the lexical structure of the URL and the redirect chain depth.
+If the score meets a certain threshold, the access to the link is immediately blocked and is reviewed to check edge cases and false positives.
 
 ## 2. Data and Splitting
 
