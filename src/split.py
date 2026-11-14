@@ -30,7 +30,11 @@ def make_validation_split(pool: pd.DataFrame):
     TODO D1.2: implement, then run `pytest tests/test_leakage.py`. The
     checks there (and in check_split) are the ones your report describes.
     """
-    raise NotImplementedError("TODO D1.2: implement make_validation_split in src/split.py")
+    target_col = None
+    for col in ["label", "is_phish", "target", "class"]:
+        if col in pool.columns:
+            target_col = col
+            break
 
 
 def check_split(train: pd.DataFrame, valid: pd.DataFrame, id_col=None, time_col=None) -> None:
