@@ -7,9 +7,9 @@
 /docs/tool-contracts.md
 /1_scope_and_contracts_plan.md
 /2_project_foundation_plan.md
-/3_data_and_evaluation_design_plan.md
-/4_message_classifier_plan.md
-/5_url_classifier_plan.md
+/3_model_handoff_plan.md
+/4_prediction_adapter_plan.md
+/5_course_demo_integration_plan.md
 /6_backend_and_case_tools_plan.md
 /7_dspy_agent_plan.md
 /8_chat_and_review_ui_plan.md
@@ -49,3 +49,8 @@ __pycache__/
 # Gradio
 flagged/
 .gradio/
+
+# Local application dependencies and build output
+/apps/api/.venv/
+/apps/web/node_modules/
+/apps/web/dist/
