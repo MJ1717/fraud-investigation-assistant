@@ -19,19 +19,27 @@ for, and tests/test_leakage.py runs them on your split once this is written.
 """
 
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 import config
 from src import data
 
+# Share of the train pool held out for validation. The pool is 85% of the
+# data, so this gives roughly 70% train / 15% valid / 15% test overall.
+VALID_FRAC = 0.15 / 0.85
+
 
 def make_validation_split(pool: pd.DataFrame):
-    """Return (train, valid), both DataFrames, carved from the train pool.
-
-    TODO D1.2: implement, then run `pytest tests/test_leakage.py`. The
-    checks there (and in check_split) are the ones your report describes.
-    """
-    raise NotImplementedError("TODO D1.2: implement make_validation_split in src/split.py")
-
+    """Return (train, valid), both DataFrames, carved from the train pool."""
+    
+    train, valid = train_test_split(
+        pool,
+        test_size=VALID_FRAC,
+        stratify=pool["is_phishing"],
+        random_state=config.SEED,
+    )
+    return train.reset_index(drop=True), valid.reset_index(drop=True)
+    
 
 def check_split(train: pd.DataFrame, valid: pd.DataFrame, id_col=None, time_col=None) -> None:
     """The two leakage checks, as asserts with readable messages.

@@ -15,13 +15,22 @@ If the score meets a certain threshold, the access to the link is immediately bl
 
 ## 2. Data and Splitting
 
-Where your validation set comes from, how the test set stays untouched until
-D3, and the two leakage checks you ran.
+We use the PhiUSIIL dataset, cleaned to 219,036 unique hostnames (38.5% phishing).
+The starter's stratified 15% test set stays untouched until D3, and
+`make_validation_split()` takes a stratified 15% of the rest for validation:
+train 153,324 / validation 32,856 / test 32,856. Leakage check: no hostname
+appears in more than one split (`pytest tests/test_leakage.py` passes); there are
+no timestamps, so the time-order check doesn't apply.
 
 ## 3. Exploratory Data Analysis
 
-Two plots with a sentence or two under each: class balance, and one way
-fraud differs from legitimate activity.
+![Class distribution](figures/class_distribution.png)
+
+Of 153,324 training hostnames, 38.5% are phishing, so an "always legitimate" model gets 61.5% accuracy while catching 0% of phishing links.
+
+![Hostname patterns](figures/hostname_patterns.png)
+
+Phishing hostnames are longer than legitimate ones (median 20 vs 15 characters, with a long tail past 30), so hostname length should help separate the classes.
 
 ## 4. Features or Representation
 
