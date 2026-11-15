@@ -34,8 +34,12 @@ Phishing hostnames are longer than legitimate ones (median 20 vs 15 characters, 
 
 ## 4. Features or Representation
 
-Three features (`src/features.py`), each with why it should help and why it
-can't see the future. Text tracks: how a raw input becomes model input.
+
+In the hostname method, it keeps very letter of the URL in order and the end such as `.com`. What it throws away is the upper case letters (as URLs are not case sensitive), the prefix `https://` or `http://` and the leading `www.` .
+
+For the subdomain count feature, it helps to detect phishing links that put trusted brand at the start of the URL. But the actual website is in the subdomain. A trusted site normally has lss than 2 subdomains, so a website with more than 2 raises some red flags. It can't see the future since it can only read the URL text.
+For the ip address feature, legitimate sites always have a domain name. A site with a raw ip address raises red flags. It cannot see the future since it nly reads the URL text.
+For the redirect chain feature, the attacker often hide the final page with multiple redirects. A normal site normally has 0-2 redirects, so having more than 2 raises some red flags. The fixed threshold is capped at 10 redirects. It cannot see the future since the redirects are recorded while the link is opening.
 
 ## 5. Evaluation Metric
 
