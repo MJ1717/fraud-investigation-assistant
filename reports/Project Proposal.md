@@ -43,13 +43,27 @@ For the redirect chain feature, the attacker often hide the final page with mult
 
 ## 5. Evaluation Metric
 
-Your track's metric is in `src/metrics.py` and `pytest tests/test_metrics.py`
-passes. The all-legitimate baseline's metric and its accuracy on your
-validation set, side by side, and what the gap says.
+Our metrics are recall at 1% false positive rate (`recall_at_fpr`) and
+95th-percentile scoring time per link (`p95_latency_ms`), both in
+`src/metrics.py`; `pytest tests/test_metrics.py` passes (17 passed).
+
+On the validation set (32,856 hostnames), the all-legitimate baseline gets
+0.0% recall at 1% FPR but 61.5% accuracy.
+
+The baseline looks 61.5% accurate only because 61.5% of hostnames are
+legitimate, yet it catches no phishing at all, so accuracy hides exactly the
+failure we care about.
 
 ## 6. Cost of Errors
 
-The costs in `src/decision.py`, each with a sentence behind it.
+Our system can open, warn or block a link; the costs are in `src/decision.py`.
+Correct decisions (opening a legitimate link, blocking a phishing one) cost $0.
+Warning on a legitimate link costs $1, for a few seconds of friction and the
+occasional user who gives up. Blocking a legitimate link costs $15, the course
+default for a wrongly blocked customer. Opening a phishing link costs $150: we
+assume about 30% of visitors enter their details and a stolen account costs
+about $500 to recover. Warning on a phishing link costs $30, assuming about 20%
+of users click through the warning ($150 × 20%).
 
 ## 7. Mentor Feedback
 

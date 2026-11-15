@@ -35,7 +35,14 @@ TRUTHS = ("legit", "fraud")
 # TODO D1.6: replace every None below with a number or "amount", and justify
 # each one in the report.
 COSTS = {
-    # (truth, decision): cost
+    # Track 6 (phishing links). No amounts in the data, so every cost is a
+    # fixed dollar estimate. Justifications are in the report, section 6.
+    ("legit", "open"): 0,     # correct: the user goes where they meant to
+    ("legit", "warn"): 1,     # a few seconds of friction; some users give up
+    ("legit", "block"): 15,   # course default for a wrongly blocked customer
+    ("fraud", "open"): 150,   # ~30% of visitors enter details x ~$500 per stolen account
+    ("fraud", "warn"): 30,    # ~20% click through a warning x $150
+    ("fraud", "block"): 0,    # correct: the attack is stopped
 }
 
 
