@@ -34,7 +34,6 @@ Phishing hostnames are longer than legitimate ones (median 20 vs 15 characters, 
 
 ## 4. Features or Representation
 
-
 In the hostname method, it keeps very letter of the URL in order and the end such as `.com`. What it throws away is the upper case letters (as URLs are not case sensitive), the prefix `https://` or `http://` and the leading `www.` .
 
 For the subdomain count feature, it helps to detect phishing links that put trusted brand at the start of the URL. But the actual website is in the subdomain. A trusted site normally has lss than 2 subdomains, so a website with more than 2 raises some red flags. It can't see the future since it can only read the URL text.
@@ -67,5 +66,4 @@ of users click through the warning ($150 × 20%).
 
 ## 7. Mentor Feedback
 
-What was raised in the first mentor session and what changed, or why it
-didn't.
+Our approach was to simultaneously detect phishing links and spam messages by implementing an AI agent. The mentor's feedback was to only focus on detecting phishing links. As for the AI agent, he mentioned that it could be helpful, but the main architecture of the fraud detection should not be used by an agent.
