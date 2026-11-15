@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -e
+cd "$(dirname "$0")"
+
+if [[ ! -x apps/api/.venv/bin/uvicorn || ! -x apps/web/node_modules/.bin/vite || ! -f .env ]]; then
+  echo "Complete the one-time local chat setup in README.md first." >&2
+  exit 1
+fi
+
+# Check before taking ownership of the project database.
+for port in 8000 5173; do
+  if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null; then
+    echo "Port $port is in use. Stop the existing server with Ctrl+C in its terminal, then run ./dev again." >&2
+    exit 1
+  fi
+done
+
+servers=()
+cleanup() {
+  local status=$?
+  trap - EXIT
+  trap '' INT TERM
+  for pid in "${servers[@]}"; do
+    kill -TERM "$pid" 2>/dev/null || true
+  done
+  wait || true
+  docker compose stop db || status=1
+  exit "$status"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+docker compose up -d --wait db
+apps/api/.venv/bin/uvicorn main:app --app-dir apps/api --host 127.0.0.1 --port 8000 &
+servers+=("$!")
+(cd apps/web && exec node node_modules/.bin/vite) &
+servers+=("$!")
+
+# macOS ships Bash 3, which lacks "wait -n".
+while true; do
+  for pid in "${servers[@]}"; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+      wait "$pid"
+      exit 0
+    fi
+  done
+  sleep 1
+done

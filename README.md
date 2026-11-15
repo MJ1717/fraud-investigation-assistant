@@ -11,6 +11,29 @@ The `VERSION` file says which version of the template you have. Every
 notebook's setup cell prints it, and the changelog at the bottom of this
 page says what changed when.
 
+## Run the local investigation chat
+
+Use Docker Compose, Python 3.11 and Node 24. Run these commands from the repository root. On a new checkout, copy the example settings and set a local database password in `.env` before starting PostgreSQL for the first time.
+
+```sh
+cp -n .env.example .env
+python3 -m venv apps/api/.venv
+apps/api/.venv/bin/python -m pip install -r apps/api/requirements.txt
+npm --prefix apps/web ci
+```
+
+With Docker Desktop running, start PostgreSQL, FastAPI and React from one terminal.
+
+```sh
+./dev
+```
+
+Press **Ctrl+C** in that terminal to stop all three. PostgreSQL keeps its data in the project volume. If you previously started React and FastAPI in separate terminals, press Ctrl+C in each before switching to `./dev`. The launcher can reuse an already running project database.
+
+Open [the local chat](http://localhost:5173), send **hello**, and click **Check again**. The chat shows a fixed FastAPI setup reply. The database check runs `SELECT 1` against the project PostgreSQL 16 container on port 55432. Conversation history lasts until the page reloads.
+
+The database reads the initial credentials from `.env` when it first creates the volume.
+
 ## Start here
 
 One person on the team clicks **Use this template** on GitHub, names the

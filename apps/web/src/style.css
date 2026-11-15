@@ -1,0 +1,31 @@
+:root { font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif; color: #173d36; background: #f5f6ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header { display: flex; align-items: center; gap: .85rem; padding: 1rem clamp(1rem, 5vw, 5rem); border-bottom: 1px solid #d2d8cf; font-weight: 600; }
+.mark { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #124e40; color: white; }
+.divider { color: #8d9f91; }
+.workspace { margin: clamp(2rem, 7vh, 5rem) auto; width: min(46rem, calc(100% - 2rem)); }
+h1 { font-family: Georgia, serif; font-size: clamp(2.2rem, 6vw, 3.6rem); font-weight: 500; letter-spacing: -.045em; margin: 0; }
+.intro, .empty { color: #51655e; }
+.intro { margin: .65rem 0 1.7rem; }
+.panel { background: #fffefa; border: 1px solid #ccd6cd; border-radius: 14px; overflow: hidden; }
+.transcript { height: clamp(11rem, 32vh, 21rem); overflow: auto; padding: 1.3rem; }
+.empty { margin: 0; }
+.turn + .turn { margin-top: 1rem; }
+.turn strong, label { font-size: .85rem; font-weight: 650; }
+.turn p { margin: .3rem 0; overflow-wrap: anywhere; }
+form { border-top: 1px solid #e0e5dd; padding: 1rem 1.3rem; }
+.compose, .database { display: flex; align-items: center; gap: .75rem; }
+.compose { margin-top: .4rem; }
+input, button { font: inherit; padding: .7rem .9rem; border-radius: 7px; }
+input { width: 100%; min-width: 0; border: 1px solid #a9b8af; background: white; }
+button { border: 1px solid #175643; background: #175643; color: white; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #277a9b; outline-offset: 2px; }
+.database { margin-top: 1.2rem; border-top: 1px solid #ccd6cd; padding: 1.1rem 0; justify-content: space-between; }
+.database h2 { font-size: 1rem; margin: 0 0 .3rem; }
+.database [role=status] { font-size: .87rem; }
+.secondary { background: transparent; color: #204e40; white-space: nowrap; }
+.dot { display: inline-block; border-radius: 100%; width: .55rem; height: .55rem; background: #9a7349; margin-right: .45rem; }
+.good { background: #32825d; }
+.error { color: #993f28; }
