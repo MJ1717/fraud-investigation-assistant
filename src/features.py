@@ -13,6 +13,9 @@ Rules that the example follows and yours must too:
      aligned with it. Small functions are easy to test and easy to explain
      in the report.
 """
+import ipaddress
+from urllib.parse import urlsplit
+
 
 import numpy as np
 import pandas as pd
@@ -34,6 +37,45 @@ def example_amount_is_round(df: pd.DataFrame, amount_col: str = "amt") -> pd.Ser
 # future. If your track works with text (Track 6), write the function that
 # turns a hostname into model input here instead, and explain what it keeps
 # and what it throws away.
+
+def _hostname(url) -> str:
+
+    if not isinstance(url, str) or not url.strip():
+        return ""
+    url = url.strip()
+    if "://" not in url:
+        url = "http://" + url
+    try:
+        return (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return ""
+
+
+def subdomain_count(df: pd.DataFrame, url_col: str = "url") -> pd.Series:
+    hosts = df[url_col].map(_hostname)
+    dots = (hosts.str.count(r"\.") - 1).clip(lower=0).fillna(0)
+    dots[host_is_ip_address(df, url_col) == 1] = 0
+    return dots.astype("int16")
+
+
+def host_is_ip_address(df: pd.DataFrame, url_col: str = "url") -> pd.Series:
+    def is_ip(host: str) -> int:
+        try:
+            ipaddress.ip_address(host)
+            return 1
+        except ValueError:
+            return 0
+
+    return df[url_col].map(_hostname).map(is_ip).astype("int8")
+
+
+REDIRECT_DEPTH_CAP = 10
+
+
+def redirect_chain_depth(df: pd.DataFrame, depth_col: str = "redirect_depth") -> pd.Series:
+    depth = pd.to_numeric(df[depth_col], errors="coerce").fillna(0)
+    return depth.clip(lower=0, upper=REDIRECT_DEPTH_CAP).astype("int16")
+
 
 
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
