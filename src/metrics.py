@@ -51,7 +51,24 @@ def threshold_at_fpr(y_true, scores, max_fpr):
     Edge cases: no legitimate rows -> FPR is 0 at every t -> return min(scores).
     Empty input -> float('inf').
     """
-    raise NotImplementedError(_TODO.format(name="threshold_at_fpr"))
+    y_true = np.asarray(y_true).astype(int)
+    scores = np.asarray(scores, dtype=float)
+    if scores.size == 0:
+        return float("inf")
+
+    legit = np.sort(scores[y_true == 0])
+    if legit.size == 0:
+        return float(scores.min())
+
+    # Candidates in ascending order; +inf (flag nothing) always has FPR 0.
+    candidates = np.append(np.unique(scores), np.inf)
+    # Legit rows with score >= t, for every candidate t at once. Rows sharing
+    # a score are counted together, so ties are flagged together.
+    n_flagged = legit.size - np.searchsorted(legit, candidates, side="left")
+    fpr = n_flagged / legit.size
+    # FPR only falls as t rises, so the first candidate within budget is the
+    # smallest such t. +inf is always within budget, so one always exists.
+    return float(candidates[np.argmax(fpr <= max_fpr)])
 
 
 def recall_at_fpr(y_true, scores, max_fpr):
@@ -60,7 +77,13 @@ def recall_at_fpr(y_true, scores, max_fpr):
     recall = (fraud rows with score >= t) / (fraud rows).
     No fraud rows -> float('nan').
     """
-    raise NotImplementedError(_TODO.format(name="recall_at_fpr"))
+    y_true = np.asarray(y_true).astype(int)
+    scores = np.asarray(scores, dtype=float)
+    fraud = scores[y_true == 1]
+    if fraud.size == 0:
+        return float("nan")
+    t = threshold_at_fpr(y_true, scores, max_fpr)
+    return float(np.mean(fraud >= t))
 
 
 # ---------------------------------------------------------------------------
@@ -135,7 +158,10 @@ def p95_latency_ms(seconds):
     before and after a single predict() call). Use numpy's default percentile
     (linear interpolation). Empty -> float('nan').
     """
-    raise NotImplementedError(_TODO.format(name="p95_latency_ms"))
+    seconds = np.asarray(seconds, dtype=float)
+    if seconds.size == 0:
+        return float("nan")
+    return float(np.percentile(seconds, 95) * 1000.0)
 
 
 # ---------------------------------------------------------------------------

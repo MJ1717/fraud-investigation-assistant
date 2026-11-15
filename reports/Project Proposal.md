@@ -10,7 +10,7 @@ says what each part needs; the one-line reminders here are just that.
 ## 1. Problem Statement
 
 Every time a link is navigated, we assign the probability of that the URL is malicious.
-The elemets used to detect the risk is the lexical structure of the URL and the redirect chain depth.
+The elemets used to detect the risk is the lexical structure of the URL, the number of subdomains and the redirect chain depth.
 If the score meets a certain threshold, the access to the link is immediately blocked and is reviewed to check edge cases and false positives.
 
 ## 2. Data and Splitting
