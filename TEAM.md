@@ -12,3 +12,4 @@ notebook walks through doing that from Colab.
 | Myeongjin Lee | MJ171 |
 | Yoan Petnga Djomo | Yoanax |
 | Alex Qiu | AlexQiu23 |
+| Yoan Petnga Djomo | Yoanax |
