@@ -6,6 +6,51 @@ page before you train anything real (D1.5).
 """
 
 import numpy as np
+import torch
+import torch.nn as nn
+
+#CHARACTER-CNN (MAIN MODEL)
+
+class CharCNN(nn.Module):
+  def __init__(self, vocab_size = 39):
+    super().__init__()
+
+    self.conv1 = nn.Conv1d(
+      in_channels= vocab_size,
+      out_channels= 64,
+      kernel_size= 3, #meaining it will go 3 row by 3 row
+      padding =1
+    )
+
+    self.relu = nn.ReLU()
+    self.pool = nn.MaxPool1d(kernel_size=2)
+
+    self.conv2 = nn.Conv1d(
+      in_channels= 64,
+      out_channels= 128,
+      kernel_size= 3,
+      padding = 1
+    )
+
+    self.flatten = nn.Flatten()
+    self.global_pool = nn.AdaptiveMaxPool1d(1) #Reduces the 128 values to 1 only
+    self.fc = nn.Linear(128,1)
+
+    def forward(self, x):#Input SIze: (32,64,39) for 1 batch of 32 words, 64 characters positions each 39 encoding values
+      x = x.permute(0,2,1) #new Size: (32,39,64) | Since we want the data to be (batch, channels, sequence length)
+
+      x = self.conv1(x) #new size: (32, 64, 64) | Here the size of 1 filter is 39x3, that is going through the whole vector encoding of 3 characters nex to each other
+      #And hence to go from 39-> 64 there are 64 filters each with their paramters going through the matrix
+      
+      x = self.pool(self.relu(x)) #new size:(32,64,32) | Making the relu then the pooling in 1 line
+      x = self.conv2(x) #new size: (32, 128, 32)
+      x = self.relu(x)
+      x = self.global_pool(x) #new size: (32, 128, 1) | Takes the single MAX value per feature map (channel)
+
+      x = self.flatten(x) #new size: (32, 128)
+      x = self.fc(x) #new size: (32, 1) | One score per hostname
+
+      return x.squeeze(1) #new size: (32,) | This shape is just more convineint for binary classificaiton
 
 
 def always_legitimate(n_rows: int) -> np.ndarray:
