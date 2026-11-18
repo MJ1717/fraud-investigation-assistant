@@ -8,6 +8,8 @@ page before you train anything real (D1.5).
 import numpy as np
 import torch
 import torch.nn as nn
+from torch.utils.data import Dataset
+from src.features import encode_hostname
 
 #CHARACTER-CNN (MAIN MODEL)
 
@@ -51,6 +53,32 @@ class CharCNN(nn.Module):
     x = self.fc(x) #new size: (32, 1) | One score per hostname
 
     return x.squeeze(1) #new size: (32,) | This shape is just more convineint for binary classificaiton
+
+
+#Creating a class dataset permits to encode the hostnames only when requested instead
+#of doing everything at once which will cost way too much memory (about 1.5GB)
+class HostnameDataset(Dataset):
+  def __init__(self, df):
+    self.hostnames = df["hostname"].astype(str).tolist()
+    self.labels = df["is_phishing"].astype("float32").to_numpy()
+
+  def __len__(self):
+    return len(self.hostnames)
+
+  def __getitem__(self, idx):
+    encoded = encode_hostname(self.hostnames[idx])
+
+    X = torch.from_numpy(encoded)
+    y = torch.tensor(self.labels[idx], dtype=torch.float32)
+
+    return X, y
+
+
+
+
+
+
+
 
 
 def always_legitimate(n_rows: int) -> np.ndarray:
