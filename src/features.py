@@ -21,6 +21,31 @@ import numpy as np
 import pandas as pd
 
 
+#CHARACTER ENCODING-------
+import string
+
+CHARACTERS = string.ascii_lowercase + string.digits + '.-'
+
+MAX_LENGTH = 64
+VOCAB_SIZE = len(CHARACTERS) + 1  # Extra position for unknown characters
+
+def encode_hostname(hostname: str) -> np.ndarray:
+    hostname = str(hostname).lower()
+    matrix = np.zeros((MAX_LENGTH, VOCAB_SIZE), dtype=np.float32)
+
+    for i, char in enumerate(hostname[:MAX_LENGTH]):
+        if char in CHARACTERS:
+            char_index = CHARACTERS.index(char)
+        else:
+            char_index = len(CHARACTERS)  # Unknown character
+
+        matrix[i, char_index] = 1.0
+
+    return matrix
+
+#---------
+
+
 def example_amount_is_round(df: pd.DataFrame, amount_col: str = "amt") -> pd.Series:
     """1 if the amount is a whole number of dollars, else 0.
 
