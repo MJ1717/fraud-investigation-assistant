@@ -11,6 +11,28 @@ import torch.nn as nn
 from torch.utils.data import Dataset
 from src.features import encode_hostname
 
+import time
+from pathlib import Path
+
+
+def always_legitimate(n_rows: int) -> np.ndarray:
+    """Scores for the trivial baseline: 0.0 for every row.
+
+    With every score tied at 0, no threshold can separate fraud from
+    legitimate. Under your track's metric that reads as "catches nothing"
+    (or, on Track 1, "blocks everything to catch 85%"). Under accuracy it
+    reads as 99% on most tracks. Both are correct, and that's the point.
+    """
+    return np.zeros(n_rows, dtype="float32")
+
+
+# TODO D2.1: a simple baseline model (logistic regression, a small tree, or
+# a rule), trained on your training split, scored on validation. Save it
+# small enough to commit under models/ if the demo will use it.
+
+# TODO D2.2: your main model. Put training in a function so a teammate can
+# rerun it from a notebook, and log every run to experiments/log.csv.
+
 #CHARACTER-CNN (MAIN MODEL)
 
 class CharCNN(nn.Module):
@@ -74,27 +96,112 @@ class HostnameDataset(Dataset):
     return X, y
 
 
+#GENERAL TRAINING FUNCTION
 
+def train_char_cnn(
+    model, train_loader, valid_loader,
+    optimizer, criterion, device,
+    epochs=5, checkpoint_path="models/best_char_cnn.pth"
+):
+    best_valid_loss = float("inf")
 
+    history = {
+        "train_loss": [],
+        "train_accuracy": [],
+        "valid_loss": [],
+        "valid_accuracy": [],
+        "epoch_time": []
+    }
 
+    Path(checkpoint_path).parent.mkdir(parents=True, exist_ok=True)
 
+    for epoch in range(epochs):
+        start_time = time.perf_counter()
 
+        # -------- TRAINING --------
+        model.train()
 
+        total_train_loss = 0.0
+        train_correct = 0
+        train_samples = 0
 
-def always_legitimate(n_rows: int) -> np.ndarray:
-    """Scores for the trivial baseline: 0.0 for every row.
+        for X_batch, y_batch in train_loader:
+            X_batch = X_batch.to(device)
+            y_batch = y_batch.to(device)
 
-    With every score tied at 0, no threshold can separate fraud from
-    legitimate. Under your track's metric that reads as "catches nothing"
-    (or, on Track 1, "blocks everything to catch 85%"). Under accuracy it
-    reads as 99% on most tracks. Both are correct, and that's the point.
-    """
-    return np.zeros(n_rows, dtype="float32")
+            optimizer.zero_grad()
 
+            logits = model(X_batch)
+            loss = criterion(logits, y_batch)
 
-# TODO D2.1: a simple baseline model (logistic regression, a small tree, or
-# a rule), trained on your training split, scored on validation. Save it
-# small enough to commit under models/ if the demo will use it.
+            loss.backward()
+            optimizer.step()
 
-# TODO D2.2: your main model. Put training in a function so a teammate can
-# rerun it from a notebook, and log every run to experiments/log.csv.
+            total_train_loss += loss.item() * X_batch.size(0)
+
+            # A logit >= 0 predicts phishing (probability >= 0.5)
+            predictions = (logits >= 0).float()
+            train_correct += (predictions == y_batch).sum().item()
+            train_samples += y_batch.size(0)
+
+        avg_train_loss = total_train_loss / train_samples
+        train_accuracy = train_correct / train_samples
+
+        # -------- VALIDATION --------
+        model.eval()
+
+        total_valid_loss = 0.0
+        valid_correct = 0
+        valid_samples = 0
+
+        with torch.no_grad():
+            for X_batch, y_batch in valid_loader:
+                X_batch = X_batch.to(device)
+                y_batch = y_batch.to(device)
+
+                logits = model(X_batch)
+                loss = criterion(logits, y_batch)
+
+                total_valid_loss += loss.item() * X_batch.size(0)
+
+                predictions = (logits >= 0).float()
+                valid_correct += (predictions == y_batch).sum().item()
+                valid_samples += y_batch.size(0)
+
+        avg_valid_loss = total_valid_loss / valid_samples
+        valid_accuracy = valid_correct / valid_samples
+
+        # -------- SAVE BEST CHECKPOINT --------
+        if avg_valid_loss < best_valid_loss:
+            best_valid_loss = avg_valid_loss
+
+            torch.save(model.state_dict(), checkpoint_path)
+            print(f"  Best model saved! Validation loss: {best_valid_loss:.4f}")
+
+        # -------- RECORD RESULTS --------
+        if device.type == "cuda":
+            torch.cuda.synchronize()
+
+        epoch_time = time.perf_counter() - start_time
+
+        history["train_loss"].append(avg_train_loss)
+        history["train_accuracy"].append(train_accuracy)
+        history["valid_loss"].append(avg_valid_loss)
+        history["valid_accuracy"].append(valid_accuracy)
+        history["epoch_time"].append(epoch_time)
+
+        print(
+            f"Epoch {epoch+1}/{epochs} | "
+            f"Time: {epoch_time:.1f}s | "
+            f"Train Loss: {avg_train_loss:.4f} | "
+            f"Train Acc: {train_accuracy:.2%} | "
+            f"Valid Loss: {avg_valid_loss:.4f} | "
+            f"Valid Acc: {valid_accuracy:.2%}"
+        )
+
+    # -------- RESTORE BEST MODEL --------
+    model.load_state_dict(
+        torch.load(checkpoint_path, map_location=device, weights_only=True)
+    )
+
+    return model, history
