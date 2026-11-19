@@ -33,7 +33,49 @@ def always_legitimate(n_rows: int) -> np.ndarray:
 # TODO D2.2: your main model. Put training in a function so a teammate can
 # rerun it from a notebook, and log every run to experiments/log.csv.
 
-#CHARACTER-CNN (MAIN MODEL)
+
+class CharCNNEmbedding(nn.Module):
+    def __init__(self, vocab_size=40, embedding_dim=16):
+        super().__init__()
+
+        self.embedding = nn.Embedding(
+            num_embeddings=vocab_size,
+            embedding_dim=embedding_dim,
+            padding_idx=0
+        )
+
+        self.conv1 = nn.Conv1d(
+            in_channels=embedding_dim,
+            out_channels=64,
+            kernel_size=3,
+            padding=1
+        )
+
+        self.relu = nn.ReLU()
+        self.pool = nn.MaxPool1d(kernel_size=2)
+        self.conv2 = nn.Conv1d(64, 128, kernel_size=3, padding=1)
+        self.global_pool = nn.AdaptiveMaxPool1d(1)
+        self.flatten = nn.Flatten()
+        self.fc = nn.Linear(128, 1)
+
+    def forward(self,x): #Input: (32, 64) #Each character and their index
+      x = self.embedding(x) #Output: (32, 64, 16) #The 16 paramter of each charcter
+      x = x.permute(0,2,1) #Output: (32, 16, 64)
+      
+      x = self.conv1(x) #Output: (32, 64, 64)
+      x = self.pool(self.relu(x)) #output: (32, 64, 32)
+      x = self.conv2(x) #Output: (32, 128, 32)
+      x = self.relu(x)  #output: (32, 128, 32)
+
+      x = self.global_pool(x) #Output: (32, 128, 1)
+      x = self.flatten(x) #Output: (32, 128)
+      x = self.fc(x) #Output: (32, 1)
+
+      return x.squeeze(1) #OUtput (32,)
+
+
+
+#-------CHARACTER-CNN (MAIN MODEL)
 
 class CharCNN(nn.Module):
   def __init__(self, vocab_size = 39):
