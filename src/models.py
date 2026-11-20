@@ -9,7 +9,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import Dataset
-from src.features import encode_hostname
+from src.features import encode_hostname, encode_hostname_ids
 
 import time
 from pathlib import Path
@@ -74,8 +74,27 @@ class CharCNNEmbedding(nn.Module):
       return x.squeeze(1) #OUtput (32,)
 
 
+#DATASET FUNCTION FOR CHARCNNEmbedding---------
 
-#-------CHARACTER-CNN (MAIN MODEL)
+class HostnameEmbeddingDataset(Dataset):
+  def __init__(self, df):
+    self.hostnames = df["hostname"].astype(str).tolist()
+    self.labels = df["is_phishing"].astype("float32").to_numpy()
+
+  def __len__(self):
+    return len(self.hostnames)
+
+  def __getitem__(self, idx):
+    encoded = encode_hostname_ids(self.hostnames[idx])
+
+    X = torch.from_numpy(encoded)
+    y = torch.tensor(self.labels[idx], dtype=torch.float32)
+
+    return X, y
+
+
+
+#-------CHARACTER-CNN ----------------
 
 class CharCNN(nn.Module):
   def __init__(self, vocab_size = 39):
