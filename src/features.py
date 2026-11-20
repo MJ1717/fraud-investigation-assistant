@@ -43,6 +43,22 @@ def encode_hostname(hostname: str) -> np.ndarray:
 
     return matrix
 
+#-------------CHARACTER ENCODING-----------
+
+def encode_hostname_ids(hostname: str) -> np.ndarray:
+    hostname = str(hostname).lower()
+    matrix = np.zeros(MAX_LENGTH, dtype=np.int64)
+
+    for i, char in enumerate(hostname[:MAX_LENGTH]):
+        if char in CHARACTERS:
+            char_index = CHARACTERS.index(char) + 2
+        else:
+            char_index = 1
+
+        matrix[i] = char_index
+
+    return matrix
+
 #---------
 
 
