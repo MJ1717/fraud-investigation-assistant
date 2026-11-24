@@ -19,9 +19,21 @@ from urllib.parse import urlsplit
 
 import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+
+#-------TF-IDF Vecotrizer---------------
+
+def build_tfidf_vectorizer():
+    return TfidfVectorizer(
+        analyzer="char", #Tells the vecotrizer to analyze characters instead of words
+        ngram_range=(2, 5), #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        min_df=3, #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        max_features=100000, #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        lowercase= True #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+    )
 
 
-#CHARACTER ENCODING-------
+#-----CHARACTER ENCODING FOR CNN-------
 import string
 
 CHARACTERS = string.ascii_lowercase + string.digits + '.-'

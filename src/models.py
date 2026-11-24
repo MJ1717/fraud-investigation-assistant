@@ -10,6 +10,8 @@ import torch
 import torch.nn as nn
 from torch.utils.data import Dataset
 from src.features import encode_hostname, encode_hostname_ids
+from sklearn.linear_model import LogisticRegression
+
 
 import time
 from pathlib import Path
@@ -29,6 +31,14 @@ def always_legitimate(n_rows: int) -> np.ndarray:
 # TODO D2.1: a simple baseline model (logistic regression, a small tree, or
 # a rule), trained on your training split, scored on validation. Save it
 # small enough to commit under models/ if the demo will use it.
+
+
+def build_logistic_regression():
+    return LogisticRegression(
+        C=10.0, #It penalizes the weigth going too far from it (a low C prevents overfitting)
+        max_iter=1000, #It penalizes the weigth going too far from it (a low C prevents overfitting)
+        solver="lbfgs" #This is the optimizer used
+    )
 
 # TODO D2.2: your main model. Put training in a function so a teammate can
 # rerun it from a notebook, and log every run to experiments/log.csv.
