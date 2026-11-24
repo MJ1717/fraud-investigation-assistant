@@ -127,9 +127,21 @@ class CharCNN(nn.Module):
       padding = 1
     )
 
+    self.conv3 = nn.Conv1d(
+      in_channels= 128, 
+      out_channels=128, 
+      kernel_size= 3, 
+      padding=1
+    )
+
+    self.dropout = nn.Dropout(p=0.3)
     self.flatten = nn.Flatten()
     self.global_pool = nn.AdaptiveMaxPool1d(1) #Reduces the 128 values to 1 only
-    self.fc = nn.Linear(128,1)
+    self.fc = nn.Sequential(
+      nn.Linear(128, 64),
+      nn.ReLU(),
+      nn.Linear(64, 1)
+    )
 
   def forward(self, x):#Input SIze: (32,64,39) for 1 batch of 32 words, 64 characters positions each 39 encoding values
     x = x.permute(0,2,1) #new Size: (32,39,64) | Since we want the data to be (batch, channels, sequence length)
@@ -140,9 +152,12 @@ class CharCNN(nn.Module):
     x = self.pool(self.relu(x)) #new size:(32,64,32) | Making the relu then the pooling in 1 line
     x = self.conv2(x) #new size: (32, 128, 32)
     x = self.relu(x)
-    x = self.global_pool(x) #new size: (32, 128, 1) | Takes the single MAX value per feature map (channel)
+    x = self.relu(self.conv3(x)) #new size: (32, 128, 32)
 
+    x = self.global_pool(x) #new size: (32, 128, 1) | Takes the single MAX value per feature map (channel)
     x = self.flatten(x) #new size: (32, 128)
+    
+    x = self.dropout(x)
     x = self.fc(x) #new size: (32, 1) | One score per hostname
 
     return x.squeeze(1) #new size: (32,) | This shape is just more convineint for binary classificaiton
