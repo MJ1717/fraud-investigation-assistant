@@ -11,6 +11,7 @@ import torch.nn as nn
 from torch.utils.data import Dataset
 from src.features import encode_hostname, encode_hostname_ids
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 
 
 import time
@@ -32,6 +33,16 @@ def always_legitimate(n_rows: int) -> np.ndarray:
 # a rule), trained on your training split, scored on validation. Save it
 # small enough to commit under models/ if the demo will use it.
 
+#DECISION TREE
+def build_decision_tree(max_depth=10):
+    return DecisionTreeClassifier(
+        max_depth=max_depth,
+        class_weight="balanced",
+        random_state=42
+    )
+
+
+#LOGISTIC REGRESSION
 
 def build_logistic_regression():
     return LogisticRegression(
@@ -187,9 +198,10 @@ class HostnameDataset(Dataset):
 def train_char_cnn(
     model, train_loader, valid_loader,
     optimizer, criterion, device,
-    epochs=5, checkpoint_path="models/best_char_cnn.pth"
+    epochs=5, checkpoint_path="models/best_char_cnn.pth", patience = 3
 ):
     best_valid_loss = float("inf")
+    epochs_without_improvement = 0
 
     history = {
         "train_loss": [],
@@ -261,9 +273,17 @@ def train_char_cnn(
         if avg_valid_loss < best_valid_loss:
             best_valid_loss = avg_valid_loss
 
-            torch.save(model.state_dict(), checkpoint_path)
-            print(f"  Best model saved! Validation loss: {best_valid_loss:.4f}")
+            epochs_without_improvement = 0
 
+            torch.save(model.state_dict(), checkpoint_path)
+
+            print(
+                f"Best model saved! "
+                f"Validation loss: {best_valid_loss:.4f}"
+            )
+
+        else:
+            epochs_without_improvement += 1
         # -------- RECORD RESULTS --------
         if device.type == "cuda":
             torch.cuda.synchronize()
@@ -284,6 +304,10 @@ def train_char_cnn(
             f"Valid Loss: {avg_valid_loss:.4f} | "
             f"Valid Acc: {valid_accuracy:.2%}"
         )
+
+        if epochs_without_improvement >= patience:
+          print(f"Early stopping at epoch {epoch + 1}")
+          break
 
     # -------- RESTORE BEST MODEL --------
     model.load_state_dict(

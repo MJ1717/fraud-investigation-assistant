@@ -3,3 +3,14 @@
 kagglehub>=0.3
 gradio>=4.0
 pytest>=7.0
+# Core dependencies
+numpy
+pandas
+scikit-learn
+torch
+matplotlib
+
+# Additional dependencies
+kagglehub>=0.3
+gradio>=4.0
+pytest>=7.0

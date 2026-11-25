@@ -21,6 +21,9 @@ import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from collections import Counter
+import math
+
 #-------TF-IDF Vecotrizer---------------
 
 def build_tfidf_vectorizer():
@@ -73,6 +76,58 @@ def encode_hostname_ids(hostname: str) -> np.ndarray:
 
 #---------
 
+#--------------DECISION TREE HELPER FUNCTIONS-----------------
+#This gives our decision tree eight numerical features derived exclusively from the hostname.
+def hostname_length(hostname: str) -> int:
+    return len(hostname)
+
+
+def digit_count(hostname: str) -> int:
+    return sum(char.isdigit() for char in hostname)
+
+
+def hyphen_count(hostname: str) -> int:
+    return hostname.count("-")
+
+
+def dot_count(hostname: str) -> int:
+    return hostname.count(".")
+
+def digit_ratio(hostname: str) -> float:
+    if hostname_length(hostname) == 0:
+        return 0.0
+
+    return digit_count(hostname) / hostname_length(hostname)
+
+def hostname_entropy(hostname: str) -> float:
+    H = 0.0
+    letters_frequency = Counter(hostname)
+
+    for i in letters_frequency:
+        p = letters_frequency[i] / len(hostname)
+        H -= p * math.log2(p)
+
+    return H
+
+def build_tree_features(hostnames) -> pd.DataFrame:
+    hosts = pd.Series(hostnames).reset_index(drop=True)
+
+    out = pd.DataFrame()
+
+    out["length"] = hosts.map(hostname_length)
+    out["digit_count"] = hosts.map(digit_count)
+    out["hyphen_count"] = hosts.map(hyphen_count)
+    out["dot_count"] = hosts.map(dot_count)
+    out["digit_ratio"] = hosts.map(digit_ratio)
+    out["entropy"] = hosts.map(hostname_entropy)
+
+    df = pd.DataFrame({"url": hosts})
+
+    out["subdomain_count"] = subdomain_count(df)
+    out["is_ip"] = host_is_ip_address(df)
+
+    return out
+#----------------------------
 
 def example_amount_is_round(df: pd.DataFrame, amount_col: str = "amt") -> pd.Series:
     """1 if the amount is a whole number of dollars, else 0.
