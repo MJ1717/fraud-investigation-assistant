@@ -34,7 +34,12 @@ import config
 from src import data
 from src.decision import DECISIONS
 
-REQUIRED_KEYS = ("score", "decision", "reasons")
+import torch
+from pathlib import Path
+from src.models import CharCNN
+from src.features import encode_hostname
+
+REQUIRED_KEYS = ("score" "decision", "reasons")
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
 # column lists; these are the ones a model can't do without.
@@ -104,14 +109,25 @@ def validate_output(track: int, out) -> dict:
 
 
 def load_model():
-    """Load whatever predict() needs: weights from models/, thresholds from
-    models/thresholds.json, any lookup tables. Called once, cached in _MODEL.
+    model_path = (
+        Path(__file__).resolve().parent.parent
+        / "models"
+        / "best_char_cnn.pth"
+    )
 
-    TODO D2.6: implement. Keep it small enough to commit (see models/README.md),
-    or download it from Drive here.
-    """
-    raise NotImplementedError("TODO D2.6: implement load_model() in src/predict.py")
+    model = CharCNN()
 
+    model.load_state_dict(
+        torch.load(
+            model_path,
+            map_location="cpu",
+            weights_only=True
+        )
+    )
+    
+    model.eval()
+
+    return model
 
 _MODEL = None
 
