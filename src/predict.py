@@ -39,7 +39,7 @@ from pathlib import Path
 from src.models import CharCNN
 from src.features import encode_hostname
 
-REQUIRED_KEYS = ("score" "decision", "reasons")
+REQUIRED_KEYS = ("score", "decision", "reasons")
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
 # column lists; these are the ones a model can't do without.
@@ -124,7 +124,7 @@ def load_model():
             weights_only=True
         )
     )
-    
+
     model.eval()
 
     return model
@@ -148,10 +148,45 @@ def predict(x, model=None) -> dict:
         model = _MODEL
 
     if track == 6:
-        host = data.extract_hostname(x)  # the model sees this, not the URL; return it as "host"
+      host = data.extract_hostname(x)
 
+      encoded = encode_hostname(host)
+
+      X = torch.from_numpy(encoded).unsqueeze(0)
+
+      with torch.inference_mode():
+          logits = model(X)
+          score = torch.sigmoid(logits).item()  # the model sees this, not the URL; return it as "host"
+      # Temporary thresholds — to be optimized in D3.1
+      warn_threshold = 0.4
+      block_threshold = 0.8
+
+      if score >= block_threshold:
+          decision = "block"
+          reasons = [
+              f"Phishing score of {score:.2%} exceeds the blocking threshold."
+          ]
+
+      elif score >= warn_threshold:
+          decision = "warn"
+          reasons = [
+              f"Phishing score of {score:.2%} indicates potential risk."
+          ]
+      else:
+          decision = "open"
+          reasons = [
+              f"Phishing score of {score:.2%} is below the warning threshold."
+          ]  
     # TODO D2.6: build the features for x (src/features.py), score them with
     # model, turn the score into a decision with your thresholds
     # (src/decision.py), fill in reasons, and return the dict. Run it through
     # validate_output(track, out) before returning.
-    raise NotImplementedError("TODO D2.6: implement predict() in src/predict.py")
+      out = {
+        "score": score,
+        "decision": decision,
+        "reasons": reasons,
+        "host": host
+    }
+
+    return validate_output(track, out)
+    
