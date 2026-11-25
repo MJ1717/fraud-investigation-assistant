@@ -1,0 +1,11 @@
+hostname,is_phishing,score,length,subdomain_count,n_hyphens,n_digits,entropy,common_tld,error
+ksheami.com,1,0.35126856,11.0,0.0,0.0,0.0,3.2776134,1.0,missed phishing
+healthyshop24.com,1,0.42507797,17.0,0.0,0.0,2.0,3.6901164,1.0,missed phishing
+tsx.org,1,0.081527844,7.0,0.0,0.0,0.0,2.807355,1.0,missed phishing
+guimant.com,1,0.35607594,11.0,0.0,0.0,0.0,3.2776134,1.0,missed phishing
+holidayantalya.com,1,0.3477705,18.0,0.0,0.0,0.0,3.3921473,1.0,missed phishing
+myetpwallet.com,0,0.8079911,15.0,0.0,0.0,0.0,3.3735573,1.0,false positive
+newdirection.online,0,0.90972173,19.0,0.0,0.0,0.0,3.2210972,0.0,false positive
+fqxww.cn,0,0.99349976,8.0,0.0,0.0,0.0,2.75,0.0,false positive
+abcgroupqatar.com,0,0.87220645,17.0,0.0,0.0,0.0,3.4548223,1.0,false positive
+rgph2014.hcp.ma,0,0.9929789,15.0,1.0,0.0,4.0,3.5068905,0.0,false positive
