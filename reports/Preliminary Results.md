@@ -92,7 +92,39 @@ recorded recall values.
 
 ## 5. Error Analysis
 
-A handful of cases the main model gets wrong, and what they have in common.
+Five false negatives and five false positives were
+randomly sampled from the validation set at the selected
+threshold of 0.692230.
+
+**False negatives:** All five misclassified phishing hostnames
+contain no digits, hyphens or subdomains. Several contain
+recognizable words, making them resemble legitimate domains.
+This suggests that the model struggles to identify phishing
+hostnames without suspicious lexical characteristics.
+
+**False positives:** Some misclassified legitimate hostnames
+are longer and contain hyphens and subdomains, while others
+contain unusual character sequences. The model may associate
+these characteristics with phishing.
+
+These observations do not explain every misclassification
+and are based on a limited sample. Further interpretability
+experiments are needed to establish which character patterns
+influence the model's predictions. These results highlight
+the limitations of hostname-only phishing detection.
+
+| hostname                      | error_type     |   score |   length |   digit_count |   hyphen_count |   subdomain_count |
+|:------------------------------|:---------------|--------:|---------:|--------------:|---------------:|------------------:|
+| top.tc                        | False negative |  0.3459 |        6 |             0 |              0 |                 0 |
+| mayojars.com                  | False negative |  0.1223 |       12 |             0 |              0 |                 0 |
+| prokatka.ru                   | False negative |  0.4896 |       11 |             0 |              0 |                 0 |
+| carolyngowercoaching.com      | False negative |  0.162  |       24 |             0 |              0 |                 0 |
+| exoduscoin.org                | False negative |  0.1615 |       14 |             0 |              0 |                 0 |
+| hamelin.store                 | False positive |  0.7443 |       13 |             0 |              0 |                 0 |
+| crystals.saint-gobain.com     | False positive |  0.9006 |       25 |             0 |              1 |                 1 |
+| xxx3gp.mobi                   | False positive |  0.9423 |       11 |             1 |              0 |                 0 |
+| snapshot.parabon-nanolabs.com | False positive |  0.8982 |       29 |             0 |              1 |                 1 |
+| opendesk.cc                   | False positive |  0.762  |       11 |             0 |              0 |                 0 |
 
 ## 6. Code
 
