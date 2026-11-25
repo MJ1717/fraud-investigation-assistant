@@ -1,1 +1,56 @@
 date,author,model,settings,split,metric,value,notes
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,recall_at_1pct_fpr,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,precision,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,fpr,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,accuracy,0.615382274166058,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,recall_at_1pct_fpr,0.6777716230117907,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,precision,0.9769590509866544,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,fpr,0.009990602898264,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,accuracy,0.8699172145118091,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,threshold,0.7916152055053368,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,recall_at_1pct_fpr,0.458811426762681,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,precision,0.9668167417041854,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,fpr,0.0098422276076957,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,accuracy,0.7857925493060628,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,threshold,0.8421080815743676,
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,recall_at_1pct_fpr,0.6779298884228852,Selected main model
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,precision,0.9770757299270072,Selected main model
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,fpr,0.0099411444680745,Selected main model
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,threshold,0.6922301054000854,Selected main model
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,recall_at_1pct_fpr,0.6756350399620163,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,precision,0.9768878718535468,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,fpr,0.009990602898264,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,accuracy,0.8690954467981495,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,threshold,0.7765040993690491,
+2026-11-25,Yoan,Original CharCNN,"2 conv, one-hot",validation,recall_at_1pct_fpr,0.679,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,CharCNN,3 conv only,validation,recall_at_1pct_fpr,0.6801,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,CharCNN,2-layer classifier only,validation,recall_at_1pct_fpr,0.6808,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,CharCNN,Dropout + 2-layer classifier,validation,recall_at_1pct_fpr,0.6786,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,CharCNN,Global average pooling,validation,recall_at_1pct_fpr,0.668,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,CharCNN,3 conv + dropout + 2-layer classifier,validation,recall_at_1pct_fpr,0.6831,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,Embedding CNN,"2 conv, 5 epochs",validation,recall_at_1pct_fpr,0.671,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,Embedding CNN,"2 conv, 15 epochs",validation,recall_at_1pct_fpr,0.6709,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,Embedding CNN,3 conv,validation,recall_at_1pct_fpr,0.6685,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,Embedding CNN,3 conv + dropout + 2-layer classifier,validation,recall_at_1pct_fpr,0.6747,Historical architecture experiment; recorded retrospectively
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,recall_at_1pct_fpr,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,precision,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,fpr,0.0,
+2026-11-25,Yoan,All legitimate,Always predicts legitimate,validation,accuracy,0.615382274166058,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,recall_at_1pct_fpr,0.6777716230117907,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,precision,0.9769590509866545,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,fpr,0.00999060289826401,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,accuracy,0.8699172145118091,
+2026-11-25,Yoan,Logistic regression,"TF-IDF (2-5), C=10",validation,threshold,0.7916152055053368,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,recall_at_1pct_fpr,0.458811426762681,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,precision,0.9668167417041854,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,fpr,0.009842227607695733,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,accuracy,0.7857925493060628,
+2026-11-25,Yoan,Decision tree,"Depth=10, balanced",validation,threshold,0.8421080815743676,
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,precision,0.9770757299270073,Selected main model
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,fpr,0.009941144468074583,Selected main model
+2026-11-25,Yoan,CharCNN,"3 conv, dropout=0.3, unweighted",validation,accuracy,0.870008522035549,Selected main model
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,recall_at_1pct_fpr,0.6756350399620163,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,precision,0.9768878718535469,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,fpr,0.00999060289826401,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,accuracy,0.8690954467981495,
+2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,threshold,0.7765040993690491,
