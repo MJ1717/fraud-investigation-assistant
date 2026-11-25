@@ -4,3 +4,5 @@ psycopg[binary]>=3.2,<4
 python-dotenv>=1,<2
 numpy
 pandas
+rapidfuzz>=3,<4
+dspy>=3.5,<4

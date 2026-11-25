@@ -22,6 +22,8 @@ apps/api/.venv/bin/python -m pip install -r apps/api/requirements.txt
 npm --prefix apps/web ci
 ```
 
+In the Git-ignored `.env`, set `DEMO_PASSCODE` to the team password and `SESSION_SECRET` to a separate random signing key (generate one with `openssl rand -hex 32`). Keep the signing key stable across restarts.
+
 With Docker Desktop running, start PostgreSQL, FastAPI and React from one terminal.
 
 ```sh
@@ -30,9 +32,41 @@ With Docker Desktop running, start PostgreSQL, FastAPI and React from one termin
 
 Press **Ctrl+C** in that terminal to stop all three. PostgreSQL keeps its data in the project volume. If you previously started React and FastAPI in separate terminals, press Ctrl+C in each before switching to `./dev`. The launcher can reuse an already running project database.
 
-Open [the local chat](http://localhost:5173), send **hello**, and click **Check again**. The chat shows a fixed FastAPI setup reply. The database check runs `SELECT 1` against the project PostgreSQL 16 container on port 55432. Conversation history lasts until the page reloads.
+Open [the local chat](http://localhost:5173) and sign in with the team password. Each browser stays signed in for seven days. All signed-in browsers can read and continue every run. **New run** starts a fresh chat when you send its first message. The selector lists runs by latest activity. Refreshing a selected run restores its messages. **Sign out** clears this browser’s login.
+
+Chat currently returns the FastAPI setup reply. Health, run history, chat, and saved cases require the login cookie. PostgreSQL stores shared messages across app restarts.
 
 The database reads the initial credentials from `.env` when it first creates the volume.
+
+### Saved case API
+
+After signing in, `GET /api/cases` lists the latest 50 saved investigations in the shared workspace, newest first. `GET /api/cases/{case_id}` opens a saved investigation by its UUID and returns the original inputs and stored spam and phishing results, including recorded errors. A run can exist before any investigation is saved. An empty workspace returns `{"cases":[]}`.
+
+### Route execution and related reports
+
+Bind `apps.api.review_tools.ReviewTools(store, investigation_id)` to a server-issued investigation. The three agent-callable methods are:
+
+| Tool | Behavior |
+| --- | --- |
+| `find_related_phishing_reports(hostname, limit=5)` | Find up to five earlier cases where that exact normalized hostname received a warning or block. |
+| `find_related_spam_reports(text, limit=10)` | Find up to ten earlier flagged spam messages with at least 90% normalized edit similarity. |
+| `save_case()` | Save the recorded checks and completed lookup snapshots under the investigation ID. |
+
+Call `apps.api.route_executor.execute_route(decision, store=store, run_id=run_id, user_text=text, client_request_id=request_id)` with a validated router decision. Analysis records each classifier outcome immediately, captures one lookup per message body and distinct hostname, then applies the automatic save policy. Repeating the same analysis request reuses its committed findings and snapshots. History searches are read-only. Clarification returns the question and pending action for the chat handler.
+
+The original turn stays in `messages.text`. The exact body selected for spam scoring and search lives in `investigations.spam_text`. Case listings derive a short preview from this body or the first hostname and its recorded outcome. Case detail exposes the classifier results and the `related_reports` snapshots.
+
+The database setup enables PostgreSQL's `fuzzystrmatch` extension and indexes flagged spam lengths. The Python scorer uses RapidFuzz for messages over 255 normalized characters. Run the API dependency install command above when upgrading an existing checkout.
+
+### Investigation storage
+
+The Python storage layer is available in `apps.api.db.storage`. Call `migrate(dsn)` with a PostgreSQL connection string to initialize or migrate the five workspace tables. Use `InvestigationStore(dsn)` to create runs, append messages, and save or read shared investigations. Each chat turn has one row in `messages`. An analysis request also has one `investigations` row referencing its source message, and each completed spam or phishing result references that investigation. The launcher migrates older shared workspaces in place on startup, preserving chats, pending work, and saved case IDs. For a project database that still has the earlier private schema, start the Compose database and run `apps/api/.venv/bin/python -m apps.api.db.setup --reset-private` once. This discards old private runs, messages and case results before creating shared storage.
+
+The storage acceptance tests start a temporary PostgreSQL 16 cluster, restart it with its data intact, then remove it. Install the test dependencies with `apps/api/.venv/bin/python -m pip install -r requirements-ci.txt`. With PostgreSQL 16 server binaries on your PATH, run this from the project root.
+
+```bash
+apps/api/.venv/bin/python -m unittest discover -v -s tests -p test_investigation_storage.py
+```
 
 ## Start here
 
