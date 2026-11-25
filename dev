@@ -32,6 +32,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 docker compose up -d --wait db
+apps/api/.venv/bin/python -m apps.api.db.setup
 apps/api/.venv/bin/python -m uvicorn apps.api.main:app --host 127.0.0.1 --port 8000 &
 servers+=("$!")
 (cd apps/web && exec node node_modules/.bin/vite) &

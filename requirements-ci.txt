@@ -4,3 +4,5 @@ numpy
 pandas
 scikit-learn
 pytest>=7.0
+-r apps/api/requirements.txt
+httpx>=0.27,<0.29
