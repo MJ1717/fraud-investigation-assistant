@@ -19,7 +19,115 @@ from urllib.parse import urlsplit
 
 import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
 
+from collections import Counter
+import math
+
+#-------TF-IDF Vecotrizer---------------
+
+def build_tfidf_vectorizer():
+    return TfidfVectorizer(
+        analyzer="char", #Tells the vecotrizer to analyze characters instead of words
+        ngram_range=(2, 5), #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        min_df=3, #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        max_features=100000, #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+        lowercase= True #Because we set (2, 5), the vectorizer extracts all consecutive character sequences of lengths 2, 3, 4, and 5.
+    )
+
+
+#-----CHARACTER ENCODING FOR CNN-------
+import string
+
+CHARACTERS = string.ascii_lowercase + string.digits + '.-'
+
+MAX_LENGTH = 64
+VOCAB_SIZE = len(CHARACTERS) + 1  # Extra position for unknown characters
+
+def encode_hostname(hostname: str) -> np.ndarray:
+    hostname = str(hostname).lower()
+    matrix = np.zeros((MAX_LENGTH, VOCAB_SIZE), dtype=np.float32)
+
+    for i, char in enumerate(hostname[:MAX_LENGTH]):
+        if char in CHARACTERS:
+            char_index = CHARACTERS.index(char)
+        else:
+            char_index = len(CHARACTERS)  # Unknown character
+
+        matrix[i, char_index] = 1.0
+
+    return matrix
+
+#-------------CHARACTER ENCODING-----------
+
+def encode_hostname_ids(hostname: str) -> np.ndarray:
+    hostname = str(hostname).lower()
+    matrix = np.zeros(MAX_LENGTH, dtype=np.int64)
+
+    for i, char in enumerate(hostname[:MAX_LENGTH]):
+        if char in CHARACTERS:
+            char_index = CHARACTERS.index(char) + 2
+        else:
+            char_index = 1
+
+        matrix[i] = char_index
+
+    return matrix
+
+#---------
+
+#--------------DECISION TREE HELPER FUNCTIONS-----------------
+#This gives our decision tree eight numerical features derived exclusively from the hostname.
+def hostname_length(hostname: str) -> int:
+    return len(hostname)
+
+
+def digit_count(hostname: str) -> int:
+    return sum(char.isdigit() for char in hostname)
+
+
+def hyphen_count(hostname: str) -> int:
+    return hostname.count("-")
+
+
+def dot_count(hostname: str) -> int:
+    return hostname.count(".")
+
+def digit_ratio(hostname: str) -> float:
+    if hostname_length(hostname) == 0:
+        return 0.0
+
+    return digit_count(hostname) / hostname_length(hostname)
+
+def hostname_entropy(hostname: str) -> float:
+    H = 0.0
+    letters_frequency = Counter(hostname)
+
+    for i in letters_frequency:
+        p = letters_frequency[i] / len(hostname)
+        H -= p * math.log2(p)
+
+    return H
+
+def build_tree_features(hostnames) -> pd.DataFrame:
+    hosts = pd.Series(hostnames).reset_index(drop=True)
+
+    out = pd.DataFrame()
+
+    out["length"] = hosts.map(hostname_length)
+    out["digit_count"] = hosts.map(digit_count)
+    out["hyphen_count"] = hosts.map(hyphen_count)
+    out["dot_count"] = hosts.map(dot_count)
+    out["digit_ratio"] = hosts.map(digit_ratio)
+    out["entropy"] = hosts.map(hostname_entropy)
+
+    df = pd.DataFrame({"url": hosts})
+
+    out["subdomain_count"] = subdomain_count(df)
+    out["is_ip"] = host_is_ip_address(df)
+
+    return out
+#----------------------------
 
 def example_amount_is_round(df: pd.DataFrame, amount_col: str = "amt") -> pd.Series:
     """1 if the amount is a whole number of dollars, else 0.

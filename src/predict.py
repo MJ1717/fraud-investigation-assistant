@@ -34,6 +34,11 @@ import config
 from src import data
 from src.decision import DECISIONS
 
+import torch
+from pathlib import Path
+from src.models import CharCNN
+from src.features import encode_hostname
+
 REQUIRED_KEYS = ("score", "decision", "reasons")
 
 # The minimum each dict-shaped input has to carry. The loaders have the full
@@ -104,14 +109,25 @@ def validate_output(track: int, out) -> dict:
 
 
 def load_model():
-    """Load whatever predict() needs: weights from models/, thresholds from
-    models/thresholds.json, any lookup tables. Called once, cached in _MODEL.
+    model_path = (
+        Path(__file__).resolve().parent.parent
+        / "models"
+        / "best_char_cnn.pth"
+    )
 
-    TODO D2.6: implement. Keep it small enough to commit (see models/README.md),
-    or download it from Drive here.
-    """
-    raise NotImplementedError("TODO D2.6: implement load_model() in src/predict.py")
+    model = CharCNN()
 
+    model.load_state_dict(
+        torch.load(
+            model_path,
+            map_location="cpu",
+            weights_only=True
+        )
+    )
+
+    model.eval()
+
+    return model
 
 _MODEL = None
 
@@ -132,10 +148,39 @@ def predict(x, model=None) -> dict:
         model = _MODEL
 
     if track == 6:
-        host = data.extract_hostname(x)  # the model sees this, not the URL; return it as "host"
+      host = data.extract_hostname(x)
 
+      encoded = encode_hostname(host)
+
+      X = torch.from_numpy(encoded).unsqueeze(0)
+
+      with torch.inference_mode():
+          logits = model(X)
+          score = torch.sigmoid(logits).item()  # the model sees this, not the URL; return it as "host"
+      threshold = 0.6922301054000854
+
+      if score >= threshold:
+          decision = "block"
+          reasons = [
+              f"Phishing score {score:.4f} meets or exceeds "
+              f"the validation-selected threshold of {threshold:.4f}."
+          ]
+      else:
+          decision = "open"
+          reasons = [
+              f"Phishing score {score:.4f} is below "
+              f"the validation-selected threshold of {threshold:.4f}."
+          ]  
     # TODO D2.6: build the features for x (src/features.py), score them with
     # model, turn the score into a decision with your thresholds
     # (src/decision.py), fill in reasons, and return the dict. Run it through
     # validate_output(track, out) before returning.
-    raise NotImplementedError("TODO D2.6: implement predict() in src/predict.py")
+      out = {
+        "score": score,
+        "decision": decision,
+        "reasons": reasons,
+        "host": host
+    }
+
+    return validate_output(track, out)
+    

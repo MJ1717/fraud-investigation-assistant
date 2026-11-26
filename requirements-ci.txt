@@ -1,8 +1,10 @@
-# What GitHub Actions installs to run the tests. No torch: no test needs it,
-# and leaving it out keeps a CI run under a minute.
+# Dependencies for GitHub Actions
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 numpy
 pandas
 scikit-learn
 pytest>=7.0
+torch==2.7.1+cpu
 -r apps/api/requirements.txt
 httpx>=0.27,<0.29
