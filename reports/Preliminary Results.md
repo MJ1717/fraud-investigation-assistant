@@ -171,7 +171,8 @@ The prediction contract tests and full pytest suite pass.
 
 ## 8. Mentor Notes
 
-What the second mentor session raised and what changed because of it.
+The main points are that redirect link changes would be slow to detect since the pages have loading time.
+The change in our approach is to only focus on the URL pattern as it is faster and more efficient. 
 
 
 ---
