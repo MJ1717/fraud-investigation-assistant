@@ -157,25 +157,19 @@ def predict(x, model=None) -> dict:
       with torch.inference_mode():
           logits = model(X)
           score = torch.sigmoid(logits).item()  # the model sees this, not the URL; return it as "host"
-      # Temporary thresholds — to be optimized in D3.1
-      warn_threshold = 0.4
-      block_threshold = 0.8
+      threshold = 0.6922301054000854
 
-      if score >= block_threshold:
+      if score >= threshold:
           decision = "block"
           reasons = [
-              f"Phishing score of {score:.2%} exceeds the blocking threshold."
-          ]
-
-      elif score >= warn_threshold:
-          decision = "warn"
-          reasons = [
-              f"Phishing score of {score:.2%} indicates potential risk."
+              f"Phishing score {score:.4f} meets or exceeds "
+              f"the validation-selected threshold of {threshold:.4f}."
           ]
       else:
           decision = "open"
           reasons = [
-              f"Phishing score of {score:.2%} is below the warning threshold."
+              f"Phishing score {score:.4f} is below "
+              f"the validation-selected threshold of {threshold:.4f}."
           ]  
     # TODO D2.6: build the features for x (src/features.py), score them with
     # model, turn the score into a decision with your thresholds

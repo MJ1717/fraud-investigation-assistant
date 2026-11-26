@@ -128,8 +128,21 @@ the limitations of hostname-only phishing detection.
 
 ## 6. Code
 
-`predict()` in `src/predict.py` returns the contract and
-`pytest tests/test_predict.py` passes (D2.6).
+The predict() function in src/predict.py accepts a raw
+URL, extracts and encodes its hostname, loads the saved CNN
+checkpoint and returns a phishing score, decision, reasons
+and hostname according to the required contract.
+Model weights are stored in models/best_char_cnn.pth.
+Inference does not require retraining.
+
+The current decision policy uses the validation-selected
+threshold of 0.692230, achieving 67.79% phishing recall
+at 0.994% FPR on the validation set. The model returns
+block for scores at or above the threshold and open
+otherwise. Cost-based threshold optimization and the
+intermediate warn decision are deferred to D3.
+
+The prediction contract tests and full pytest suite pass.
 
 ## 7. Next Steps
 
