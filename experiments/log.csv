@@ -54,8 +54,6 @@ date,author,model,settings,split,metric,value,notes
 2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,fpr,0.00999060289826401,
 2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,accuracy,0.8690954467981495,
 2026-11-25,Yoan,Weighted CharCNN,"3 conv, dropout=0.3, weighted",validation,threshold,0.7765040993690491,
-
-date,author,model,settings,split,metric,value,notes
 2026-11-25,mathisqian,char_cnn,"emb=32, filters=128, k=(3, 4, 5), drop=0.3, adam 1e-3, bs 256",valid,threshold,0.7847,"best epoch 10 of 13, 641.3 min CPU"
 2026-11-25,mathisqian,char_cnn,"emb=32, filters=128, k=(3, 4, 5), drop=0.3, adam 1e-3, bs 256",valid,recall_at_1pct_fpr,0.6854,"best epoch 10 of 13, 641.3 min CPU"
 2026-11-25,mathisqian,char_cnn,"emb=32, filters=128, k=(3, 4, 5), drop=0.3, adam 1e-3, bs 256",valid,precision,0.9772,"best epoch 10 of 13, 641.3 min CPU"
