@@ -146,7 +146,28 @@ The prediction contract tests and full pytest suite pass.
 
 ## 7. Next Steps
 
-What you'll change before D3, in order of expected payoff.
+**Planned, most promising first:**
+
+1. **Separate the CNN from the baseline.** The CNN (67.79%) and
+   logistic regression (67.78%) are effectively tied, likely
+   because 2–5 character n-grams already capture the short
+   patterns a kernel-3 CNN learns. We will sweep kernel size so
+   the CNN can see longer patterns, restore the best architecture
+   (68.31%), and try averaging CNN and logistic regression scores.
+2. **Measure scoring time.** Report p95 latency per link, our
+   second metric, before choosing between CNN and logistic
+   regression.
+
+**Not trying:**
+
+- **Full-URL or path features:** the dataset keeps only hostnames
+  because legitimate URLs are all bare homepages, so path features
+  would learn formatting, not phishing.
+- **Redirect chain depth:** proposed in D1, but hostname-only data
+  has no redirect information.
+- **Class weighting:** tested; it lowered recall (67.56% vs 67.79%).
+- **Larger CNNs:** architecture changes moved recall by at most about
+  1.5 points, and bigger models would slow scoring.
 
 ## 8. Mentor Notes
 
