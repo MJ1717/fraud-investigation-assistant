@@ -8,3 +8,4 @@ pytest>=7.0
 torch==2.7.1+cpu
 -r apps/api/requirements.txt
 httpx>=0.27,<0.29
+transformers==5.22.1
