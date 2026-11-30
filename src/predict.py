@@ -184,3 +184,5 @@ def predict(x, model=None) -> dict:
 
     return validate_output(track, out)
     
+
+from src.scam import predict_scam

@@ -251,3 +251,50 @@ public repositories.
 ## Changelog
 
 - 2026-11-06: first release.
+
+
+## Scam Message Detection
+
+The scam classifier uses a pretrained DistilBERT model
+fine-tuned on a combination of phishing emails and SMS messages.
+
+### Usage
+
+```python
+from src.predict import predict_scam
+
+result = predict_scam("Your account has been suspended.")
+print(result)
+```
+
+The function returns:
+- `score`: Scam classification score between 0 and 1.
+- `label`: Either `scam` or `legitimate`.
+
+The classification threshold is 0.5.
+
+### Test Performance
+
+| Metric | Email | SMS |
+|---|---:|---:|
+| Accuracy | 97.97% | 98.71% |
+| Precision | 98.82% | 94.44% |
+| Recall | 96.05% | 95.77% |
+| F1 Score | 97.41% | 95.10% |
+
+### Model Loading
+
+The pretrained model is downloaded automatically from Hugging Face
+on the first prediction. The fine-tuned parameters are stored in
+`models/scam_weights.pth`.
+
+The model runs on CPU and is cached for subsequent predictions.
+
+### Limitations
+
+- Primarily evaluated on English messages.
+- Messages are truncated to 512 tokens.
+- Scores are not calibrated fraud probabilities.
+- Ambiguous messages may require additional context.
+- Test datasets were inspected during model development.
+- Dataset performance does not guarantee real-world performance.
