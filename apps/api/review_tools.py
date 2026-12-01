@@ -30,7 +30,7 @@ def assessment_for(spam, links):
     outcomes = []
     if spam is not None:
         label = spam.get("prediction", {}).get("label") if spam["status"] == "ok" else None
-        outcomes.append({"spam": "suspicious", "legitimate": "clear"}.get(label, "uncertain"))
+        outcomes.append({"spam": "suspicious", "scam": "suspicious", "legitimate": "clear"}.get(label, "uncertain"))
     for _, result in links:
         decision = result.get("prediction", {}).get("decision") if result["status"] == "ok" else None
         outcomes.append({"block": "suspicious", "open": "clear"}.get(decision, "uncertain"))
@@ -53,7 +53,7 @@ def _rank_spam_candidates(rows, query):
             key = (-similarity, -row["saved_at"].timestamp(), row["case_id"])
             yield key, {
                 "case_id": row["case_id"], "text": row["spam_text"], "assessment": row["assessment"],
-                "source_type": row["source_type"], "spam_label": "spam", "similarity": similarity,
+                "source_type": row["source_type"], "spam_label": row["spam_label"], "similarity": similarity,
                 "match_reason": "exact_normalized_text" if distance == 0 else "similar_text",
             }
 
@@ -150,7 +150,7 @@ class ReviewTools:
                 rows.itersize = 128
                 rows.execute("""
                     SELECT i.id::text AS case_id, i.saved_at, i.spam_text,
-                           i.assessment, i.source_type, s.normalized_length,
+                           i.assessment, i.source_type, s.normalized_length, s.result #>> '{prediction,label}' AS spam_label,
                            CASE WHEN greatest(s.normalized_length, %(size)s) <= 255 THEN
                                levenshtein_less_equal(s.normalized_text, %(query)s,
                                                       greatest(s.normalized_length, %(size)s) / 10)
@@ -159,7 +159,7 @@ class ReviewTools:
                                 THEN s.normalized_text END AS long_text
                     FROM case_spam s JOIN investigations i ON i.id = s.investigation_id
                     WHERE s.normalized_length BETWEEN %(minimum)s AND %(maximum)s
-                      AND s.result->>'status' = 'ok' AND s.result #>> '{prediction,label}' = 'spam'
+                      AND s.result->>'status' = 'ok' AND s.result #>> '{prediction,label}' IN ('spam','scam')
                       AND i.saved_at IS NOT NULL AND i.id IS DISTINCT FROM %(exclude)s
                 """, {"size": size, "query": query, "minimum": (9 * size + 9) // 10,
                       "maximum": 10 * size // 9, "exclude": self.exclude_id})

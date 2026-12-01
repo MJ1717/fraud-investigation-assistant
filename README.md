@@ -34,13 +34,41 @@ Press **Ctrl+C** in that terminal to stop all three. PostgreSQL keeps its data i
 
 Open [the local chat](http://localhost:5173) and sign in with the team password. Each browser stays signed in for seven days. All signed-in browsers can read and continue every run. **New run** starts a fresh chat when you send its first message. The selector lists runs by latest activity. Refreshing a selected run restores its messages. **Sign out** clears this browser’s login.
 
-Chat currently returns the FastAPI setup reply. Health, run history, chat, and saved cases require the login cookie. PostgreSQL stores shared messages across app restarts.
+By default the chat opens in **Offline fixture mode**. It uses scripted routing and replies, the local scam-message and phishing models, and actual PostgreSQL report searches. No OpenAI key is required. For an existing installation, rerun the API requirements command above to install the model dependencies. On the first message check, the API downloads the pinned base model and tokenizer from Hugging Face and loads the team’s fine-tuned weights. Subsequent checks can use the local cache. The message label is `scam` or `legitimate`; a message containing a link can also receive a separate hostname finding.
+
+To try a follow-up, submit `https://example.com https://example.org`. Compare the two current findings with the earlier reports underneath. Ask “Have we seen that host before?”, refresh the page, then answer “the second one”. The chat searches earlier reports for `example.org` and keeps all three turns in the shared run. The **Sample turns** menu lists other scripted examples.
 
 The database reads the initial credentials from `.env` when it first creates the volume.
 
+### Live routing with GPT-6 Luna
+
+Set `OPENAI_API_KEY` in the Git-ignored project `.env`. Set `CHAT_MODE=live` and restart the dev server to use live routing in the shared chat. The signed-in page shows the active mode. Luna receives the current turn, active evidence and pending clarification. For spam history it also compares up to ten prior candidate bodies. PostgreSQL supplies historical findings, and the two local classifiers supply current message and hostname scores.
+
+The local Milestone 4A verification budget is **US$1 across live calls**. The server reserves the maximum estimated charge before each request and records provider-reported tokens, elapsed time and estimated cost in `.local/plan7-live.sqlite3`. A call with unknown usage retains its reservation across retries and restarts. The calculation uses standard US text pricing for the configured model. [Model pricing](https://developers.openai.com/api/docs/models/gpt-6-luna)
+
+To reproduce the evaluation, install the API and web dependencies above, build React with `npm --prefix apps/web run build`, and make PostgreSQL 16 server binaries and Chrome available locally. The runner starts a disposable database and uses the built site. It selects live mode for its own process.
+
+```sh
+apps/api/.venv/bin/python -m tests.verify_live_chat --simulate
+# Use the configured project key for paid verification
+apps/api/.venv/bin/python -m tests.verify_live_chat
+```
+
 ### Saved case API
 
+Choose **Saved cases** in the workspace to browse recent investigations. A case shows the original submission, the message and link findings, and earlier reports as recorded at the time. **Open original chat** takes you back to the conversation. You can also open a saved finding from **View check details** in chat. Case URLs can be shared with other signed-in teammates.
+
 After signing in, `GET /api/cases` lists the latest 50 saved investigations in the shared workspace, newest first. `GET /api/cases/{case_id}` opens a saved investigation by its UUID and returns the original inputs and stored spam and phishing results, including recorded errors. A run can exist before any investigation is saved. An empty workspace returns `{"cases":[]}`.
+
+### Demo history for agent testing
+
+With the local project database running and initialized, run `apps/api/.venv/bin/python -m apps.api.db.seed_demo` once. Repeating the command preserves the same case IDs and save times. The six `demo-history-v1` cases are fictional development fixtures with supplied decisions. They appear as **Demo example** in Saved cases. Keep them separate from held-out classifier results.
+
+Try these history questions in chat:
+
+- “Have we seen parcel-notice.example before?” retrieves a warning and a block. The separate help subdomain has its own warning.
+- `Have we seen a message like “claims yours free prize” before?` retrieves the prize candidate at 91.3% text similarity.
+- “Have we seen unused.example before?” has no match in this fixture set.
 
 ### Route execution and related reports
 

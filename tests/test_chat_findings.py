@@ -1,0 +1,21 @@
+"""The current finding gives advice grounded in each completed check."""
+import pytest
+
+from apps.api.chat_answers import answer_turn
+
+
+@pytest.mark.parametrize(("tool", "verdict", "finding", "advice"), [
+    ("analyze_message", {"label": "scam"}, "This message looks like a scam.", "Don’t send money"),
+    ("analyze_message", {"label": "legitimate"}, "didn’t flag this message", "verify the request"),
+    ("analyze_url", {"decision": "block"}, "flagged shop.example for phishing", "Block this website"),
+    ("analyze_url", {"decision": "open"}, "didn’t flag shop.example", "can’t confirm the page is safe"),
+    ("analyze_url", {"decision": "warn"}, "phishing warning for shop.example", "verify the address"),
+])
+def test_verdict_and_caution(tool, verdict, finding, advice):
+    args = {"text": "Please reply"} if tool == "analyze_message" else {"url": "https://shop.example/path"}
+    result = {"status": "ok", "prediction": {**verdict, "score": 0.4321}}
+    reply = answer_turn({"route": "analyze", "related_reports": [],
+                         "tool_results": [{"tool": tool, "arguments": args, "result": result}]})
+    current, _, earlier = reply.partition("Earlier reports")
+    assert finding in current and advice in current
+    assert "0.4321" not in current and not earlier.strip()

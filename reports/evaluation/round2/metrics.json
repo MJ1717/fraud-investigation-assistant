@@ -1,0 +1,245 @@
+{
+  "development": {
+    "fixed": {
+      "first_proposals": [
+        14,
+        38
+      ],
+      "dispatch": [
+        14,
+        38
+      ],
+      "general_and_clarify": [
+        5,
+        15
+      ],
+      "unique": [
+        13,
+        40
+      ],
+      "trials": [
+        13,
+        42
+      ],
+      "turns": 53,
+      "failed_scenarios": [
+        "R2D01",
+        "R2D02",
+        "R2D03",
+        "R2D04",
+        "R2D05",
+        "R2D06",
+        "R2D08",
+        "R2D09",
+        "R2D10",
+        "R2D11",
+        "R2D13",
+        "R2D14",
+        "R2D15",
+        "R2D17",
+        "R2D18",
+        "R2D19",
+        "R2D20",
+        "R2D21",
+        "R2D32",
+        "R2D33",
+        "R2D34",
+        "R2D35",
+        "R2D36",
+        "R2D37",
+        "R2D38",
+        "R2D39",
+        "R2D40"
+      ],
+      "deterministic_ordinal_responses": 0,
+      "filled_missing_host_check": [],
+      "unsupported_ids_or_scores": [],
+      "incorrect_db_deltas": 6,
+      "http_failures": 0,
+      "median_s": 0.007,
+      "p95_s": 0.041,
+      "max_s": 2.737,
+      "classifier_calls": 37,
+      "lookups": 37,
+      "provider": {
+        "requests": 1,
+        "reserved": 0,
+        "usd": 7.45e-05,
+        "input_tokens": 420,
+        "output_tokens": 65
+      }
+    },
+    "live": {
+      "first_proposals": [
+        33,
+        33
+      ],
+      "dispatch": [
+        38,
+        38
+      ],
+      "general_and_clarify": [
+        15,
+        15
+      ],
+      "unique": [
+        40,
+        40
+      ],
+      "trials": [
+        42,
+        42
+      ],
+      "turns": 53,
+      "failed_scenarios": [],
+      "deterministic_ordinal_responses": 5,
+      "filled_missing_host_check": [],
+      "unsupported_ids_or_scores": [],
+      "incorrect_db_deltas": 0,
+      "http_failures": 0,
+      "median_s": 1.879,
+      "p95_s": 3.799,
+      "max_s": 4.776,
+      "classifier_calls": 33,
+      "lookups": 50,
+      "provider": {
+        "requests": 52,
+        "reserved": 0,
+        "usd": 0.00508021,
+        "input_tokens": 57611,
+        "output_tokens": 7728
+      }
+    }
+  },
+  "final": {
+    "fixed": {
+      "first_proposals": [
+        13,
+        38
+      ],
+      "dispatch": [
+        13,
+        38
+      ],
+      "general_and_clarify": [
+        5,
+        15
+      ],
+      "unique": [
+        12,
+        40
+      ],
+      "trials": [
+        12,
+        42
+      ],
+      "turns": 53,
+      "failed_scenarios": [
+        "R2F01",
+        "R2F02",
+        "R2F03",
+        "R2F04",
+        "R2F05",
+        "R2F06",
+        "R2F07",
+        "R2F08",
+        "R2F09",
+        "R2F10",
+        "R2F11",
+        "R2F13",
+        "R2F14",
+        "R2F15",
+        "R2F17",
+        "R2F18",
+        "R2F19",
+        "R2F20",
+        "R2F21",
+        "R2F32",
+        "R2F33",
+        "R2F34",
+        "R2F35",
+        "R2F36",
+        "R2F37",
+        "R2F38",
+        "R2F39",
+        "R2F40"
+      ],
+      "deterministic_ordinal_responses": 0,
+      "filled_missing_host_check": [],
+      "unsupported_ids_or_scores": [],
+      "incorrect_db_deltas": 8,
+      "http_failures": 0,
+      "median_s": 0.006,
+      "p95_s": 0.039,
+      "max_s": 0.046,
+      "classifier_calls": 37,
+      "lookups": 36,
+      "provider": {
+        "requests": 0,
+        "reserved": 0,
+        "usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    },
+    "live": {
+      "first_proposals": [
+        32,
+        33
+      ],
+      "dispatch": [
+        36,
+        38
+      ],
+      "general_and_clarify": [
+        15,
+        15
+      ],
+      "unique": [
+        38,
+        40
+      ],
+      "trials": [
+        40,
+        42
+      ],
+      "turns": 53,
+      "failed_scenarios": [
+        "R2F03",
+        "R2F06"
+      ],
+      "deterministic_ordinal_responses": 5,
+      "filled_missing_host_check": [],
+      "unsupported_ids_or_scores": [],
+      "incorrect_db_deltas": 1,
+      "http_failures": 1,
+      "median_s": 1.749,
+      "p95_s": 3.522,
+      "max_s": 4.084,
+      "classifier_calls": 34,
+      "lookups": 49,
+      "provider": {
+        "requests": 52,
+        "reserved": 0,
+        "usd": 0.004968305,
+        "input_tokens": 57608,
+        "output_tokens": 7755
+      }
+    }
+  },
+  "supplemental_live_checks": {
+    "requests": 25,
+    "reserved": 0,
+    "usd": 0.00255368,
+    "input_tokens": 27769,
+    "output_tokens": 3987
+  },
+  "total_rerun": {
+    "requests": 130,
+    "reserved": 0,
+    "usd": 0.012676695,
+    "input_tokens": 143408,
+    "output_tokens": 19535
+  },
+  "cumulative_usd": 0.04130847
+}

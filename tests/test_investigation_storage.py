@@ -67,6 +67,7 @@ class StorageTests(unittest.TestCase):
             raise RuntimeError(f"{process.stderr}\n{log}")
 
     def setUp(self):
+        self.enterContext(patch.dict("os.environ", CHAT_MODE="offline", OPENAI_API_KEY=""))
         self.run = self.store.create_run()
 
     def message(self, text, **targets):
@@ -200,7 +201,9 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(conn.execute("""SELECT (SELECT count(*) FROM runs),
                 (SELECT count(*) FROM messages), (SELECT count(*) FROM case_spam),
                 (SELECT count(*) FROM case_phishing)""").fetchone(), (0, 0, 0, 0))
-        new_id = fresh.record_chat(None, "Shared hello", "first", "Setup reply")
+        new_id = fresh.open_chat_run("first")
+        fresh.append_message(new_id, "user", "Shared hello", "first")
+        fresh.append_message(new_id, "assistant", "Setup reply", "first")
         self.control("restart")
         migrate(dsn, reset_private=True)
         self.assertEqual([r["run_id"] for r in fresh.list_runs()], [new_id])
@@ -258,6 +261,35 @@ class StorageTests(unittest.TestCase):
                 with patch("apps.api.access.time.monotonic", return_value=time.monotonic() + 61):
                     self.assertEqual(a.post("/api/access", json=credentials).status_code, 200)
 
+    def test_versioned_demo_history(self):
+        from apps.api.db.seed_demo import EXAMPLES, seed
+        from apps.api.review_tools import ReviewTools
+
+        with psycopg.connect(self.dsn, autocommit=True) as conn:
+            conn.execute("CREATE DATABASE demo_history")
+        dsn = make_conninfo(self.dsn, dbname="demo_history")
+        migrate(dsn)
+        store = InvestigationStore(dsn)
+        tools = ReviewTools(store)
+        self.assertEqual(seed(store), len(EXAMPLES))
+        before = store.list_cases()
+        self.assertEqual(seed(store), 0)
+        self.assertEqual(store.list_cases(), before)
+        self.assertEqual(len(before), len(EXAMPLES))
+        self.assertTrue(all(case["source_type"] == "demo" for case in before))
+        hosts = tools.find_related_phishing_reports("www.parcel-notice.example")["matches"]
+        self.assertCountEqual([m["decision"] for m in hosts], ["block", "warn"])
+        self.assertEqual(len(tools.find_related_phishing_reports("help.parcel-notice.example")["matches"]), 1)
+        self.assertEqual(tools.find_related_phishing_reports("unused.example")["matches"], [])
+        prize, = tools.find_related_spam_reports("claims yours free prize")["matches"]
+        self.assertEqual(round(100 * prize["similarity"], 1), 91.3)
+        self.assertEqual((prize["source_type"], prize["spam_label"]), ("demo", "scam"))
+        mixed_id = next(m["case_id"] for m in hosts if m["decision"] == "block")
+        mixed = store.read_case(mixed_id)
+        self.assertEqual(mixed["spam_result"]["prediction"]["label"], "scam")
+        messages = store.read_run(mixed["run_id"])["messages"]
+        self.assertEqual(messages[-1]["metadata"]["response"]["case_id"], mixed_id)
+
     def test_saved_case_routes(self):
         from unittest.mock import patch
         from fastapi.testclient import TestClient
@@ -293,7 +325,7 @@ class StorageTests(unittest.TestCase):
                                        "assessment": "uncertain", "source_type": "demo",
                                        "created_at": summary["created_at"]})
             detail = client.get(f"/api/cases/{mixed}").json()
-            self.assertEqual(detail, {**summary, "related_reports": [], "input": {"text": mixed_text, "urls": list(URLS)},
+            self.assertEqual(detail, {**summary, "run_id": run_id, "original_text": mixed_text, "related_reports": [], "input": {"text": mixed_text, "urls": list(URLS)},
                                       "tool_results": [{"tool": "analyze_message", "result": SPAM},
                                                        {"tool": "analyze_url", "result": PHISHING},
                                                        {"tool": "analyze_url", "result": ERROR}]})
@@ -552,7 +584,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(history["current_investigation_id"], pending)
         self.assertEqual([m["text"] for m in history["messages"]], ["Hello", "Prior message", "Pending message", "Link finished"])
         self.assertEqual(set(history["messages"][0]), {"id", "run_id", "role", "text", "client_request_id",
-                                                      "created_at", "tool_results"})
+                                                      "created_at", "tool_results", "metadata"})
         self.assertEqual([r["case_id"] for r in store.list_cases()], [saved])
         case = store.read_case(saved)
         self.assertEqual((case["source_message_id"], case["saved_at"], case["source_type"], case["spam_text"]),
@@ -701,3 +733,194 @@ class StorageTests(unittest.TestCase):
         failed, empty = [report["result"] for report in case["related_reports"]]
         self.assertEqual(failed["reason_code"], "lookup_failed")
         self.assertEqual(empty["matches"], [])
+
+    def test_offline_chat_concurrent_replay_and_failed_answer(self):
+        import time
+        from functools import partial
+        from apps.api.chat import ChatUnavailable, run_chat
+        from apps.api.chat_answers import answer_turn, fixture_router
+
+        predictor = Mock(side_effect=fixture_router)
+        classifier = Mock(return_value=SPAM)
+        executor = Mock(wraps=partial(execute_route, spam_predictor=classifier))
+        broken = Mock(side_effect=RuntimeError("answer unavailable"))
+        body = "  special offline retry body  "
+        original = f'Is this spam? “{body}”'
+        args = dict(store=self.store, run_id=None, message=original, request_id=str(uuid4()),
+                    deadline=time.monotonic()+90, admit=lambda: None, predictor=predictor, execute=executor)
+        with self.assertRaises(ChatUnavailable):
+            run_chat(**args, answer=broken)
+        with self.store.connect() as conn:
+            row = conn.execute("""SELECT i.saved_at, i.spam_text, m.text FROM investigations i JOIN messages m
+                                  ON i.source_message_id=m.id WHERE m.client_request_id=%s""",
+                               (args["request_id"],)).fetchone()
+            self.assertIsNotNone(row["saved_at"])
+            self.assertEqual((row["spam_text"], row["text"]), (body, original))
+        recovered = Mock(wraps=answer_turn)
+        barrier = Barrier(2)
+        def retry(_):
+            barrier.wait(timeout=10)
+            return run_chat(**args, answer=recovered)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            a, b = pool.map(retry, range(2))
+        self.assertEqual(a, b)
+        self.assertEqual(len(self.store.read_run(a["run_id"])["messages"]), 2)
+        predictor.assert_called_once()
+        executor.assert_called_once()
+        classifier.assert_called_once_with(body)
+        recovered.assert_called_once()
+        with self.assertRaisesRegex(ValueError, "request_conflict"):
+            run_chat(**dict(args, message=original.strip("”")))
+
+    def test_offline_spam_relevance_and_lookup_errors(self):
+        from apps.api.chat_answers import answer_turn
+        from apps.api.chat import run_chat
+        import time
+        query = "Please share your account verification code with the person who called about your support ticket."
+        typo = query.replace("verification", "verificaton")
+        reverse = query.replace("Please share", "Please never share")
+
+        def lookup():
+            return run_chat(self.store, self.run, f'Have we seen a message like “{query}” before?',
+                            str(uuid4()), deadline=time.monotonic()+90, admit=lambda: None)
+
+        # Seed prior reports in a different run so the current investigation exclusion is exercised normally.
+        prior = self.store.create_run()
+        def seed(body):
+            row = self.store.append_message(prior, "user", body, str(uuid4()), check_spam=True)
+            return str(self.save(row["investigation_id"], SPAM)["case_id"])
+        reverse_id = seed(reverse)
+        first = lookup()
+        self.assertIn("no clearly related", first["reply"])
+        self.assertNotIn(reverse_id, first["reply"])
+        typo_id = seed(typo)
+        second = lookup()
+        matches = second["related_reports"][0]["result"]["matches"]
+        self.assertEqual({m["case_id"] for m in matches}, {typo_id, reverse_id})
+        self.assertIn(typo_id, second["reply"])
+        self.assertNotIn(reverse_id, second["reply"])
+        self.assertIn("1 related saved report", second["reply"])
+        invented = lambda **kwargs: [{"case_id": "invented", "reason": "Made up."}]
+        self.assertIn("no clearly related", answer_turn(second, select=invented))
+        with patch("apps.api.review_tools._rank_spam_candidates", side_effect=psycopg.OperationalError):
+            self.assertIn("lookup unavailable", lookup()["reply"])
+        with patch("src.predict.predict_scam", side_effect=FileNotFoundError):
+            unavailable = run_chat(self.store, self.run, 'Is this spam? “Hello class”', str(uuid4()),
+                                   deadline=time.monotonic()+90, admit=lambda: None)
+        self.assertIn("Message scoring is unavailable", unavailable["reply"])
+        self.assertIn("Earlier reports", unavailable["reply"])
+
+    def test_chat_restores_clarification_and_real_phishing_results(self):
+        from fastapi.testclient import TestClient
+        from apps.api.main import app, get_store
+
+        app.dependency_overrides[get_store] = lambda: self.store
+        self.addCleanup(app.dependency_overrides.pop, get_store)
+        with patch.dict("os.environ", DEMO_PASSCODE="test", SESSION_SECRET="test-key"), \
+                TestClient(app, base_url="https://team.test") as client:
+            client.post("/api/access", json={"passcode": "test"}).raise_for_status()
+
+            def send(message):
+                payload = {"run_id": str(self.run), "client_request_id": str(uuid4()), "message": message}
+                response = client.post("/api/chat", json=payload)
+                response.raise_for_status()
+                return response.json()
+
+            first = send("https://example.com https://example.org")
+            self.assertEqual(first["route"], "analyze")
+            for check in first["tool_results"]:
+                prediction = check["result"]["prediction"]
+                self.assertEqual(prediction["decision"], "open")
+                self.assertIn(f"The model didn’t flag {prediction['host']} for phishing.", first["reply"])
+                self.assertNotIn(f"{prediction['score']:.4f}", first["reply"])
+            question = send("Have we seen that host before?")
+            self.assertEqual(question["route"], "clarify")
+            self.assertEqual(question["tool_results"], [])
+            restored = client.get(f"/api/runs/{self.run}").json()["messages"]
+            self.assertEqual(restored[-1]["content"], question["reply"])
+            self.assertLess(question["reply"].index("example.com"), question["reply"].index("example.org"))
+            result = send("the second one")
+            self.assertEqual(result["route"], "history")
+            self.assertEqual(result["tool_results"], [])
+            self.assertEqual([r["arguments"]["hostname"] for r in result["related_reports"]], ["example.org"])
+            restored = client.get(f"/api/runs/{self.run}").json()["messages"]
+            self.assertEqual(len(restored), 6)
+            self.assertEqual(restored[-1]["related_reports"], result["related_reports"])
+            with self.store.connect() as conn:
+                count = conn.execute("""SELECT count(*) AS n FROM investigations i JOIN messages m
+                    ON m.id=i.source_message_id WHERE m.run_id=%s""", (self.run,)).fetchone()["n"]
+                self.assertEqual(count, 1)
+
+    def test_live_api_recovers_after_answer_timeout(self):
+        import httpx
+        from fastapi.testclient import TestClient
+        from apps.api.main import app, get_store
+        from tests.fixtures.openai_response import response
+
+        self.enterContext(patch("src.predict.predict_scam", side_effect=FileNotFoundError))
+        body = "Unique saved finding for the provider retry test"
+        prior = self.store.append_message(self.store.create_run(), "user", body, "seed", check_spam=True)
+        case_id = str(self.save(prior["investigation_id"], SPAM)["case_id"])
+        app.dependency_overrides[get_store] = lambda: self.store
+        self.addCleanup(app.dependency_overrides.pop, get_store)
+        directory = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch("apps.api.live_chat.LEDGER", Path(directory) / "usage"))
+        post = self.enterContext(patch("apps.api.live_chat.httpx.post"))
+        self.enterContext(patch.dict("os.environ", CHAT_MODE="live", OPENAI_API_KEY="",
+                                     DEMO_PASSCODE="pass", SESSION_SECRET="test-secret"))
+        client = self.enterContext(TestClient(app, base_url="https://team.test"))
+        self.assertEqual(client.post("/api/access", json={"passcode": "pass"}).json()["chat_mode"], "live")
+        payload = {"client_request_id": str(uuid4()), "message": f'Is this spam? “{body}”'}
+        missing = client.post("/api/chat", json=payload)
+        self.assertEqual(missing.status_code, 503)
+        self.assertIn("OPENAI_API_KEY", missing.json()["detail"])
+        post.assert_not_called()
+        self.enterContext(patch.dict("os.environ", OPENAI_API_KEY="fixture-only"))
+        post.side_effect = [
+            response({"proposal": {"route": "analyze", "checks": ["spam"], "message_text": body}}),
+            httpx.ReadTimeout("test"), response("broken JSON"),
+            response({"selections": [{"case_id": case_id, "reason": "Both contain the same message."}]}),
+        ]
+        self.assertEqual(client.post("/api/chat", json=payload).status_code, 504)
+        self.assertEqual(client.post("/api/chat", json=payload).status_code, 503)
+        with self.store.connect() as conn:
+            snapshot = conn.execute("""SELECT i.id, i.saved_at FROM investigations i JOIN messages m
+                ON i.source_message_id=m.id WHERE m.client_request_id=%s""", (payload["client_request_id"],)).fetchone()
+        self.assertIsNotNone(snapshot["saved_at"])
+        with patch("apps.api.live_chat.LiveAgent.route", side_effect=AssertionError("rerouted")):
+            final = client.post("/api/chat", json=payload).json()
+            self.assertEqual(final["case_id"], str(snapshot["id"]))
+            self.assertIn("Message scoring is unavailable.", final["reply"])
+            self.assertIn(case_id, final["reply"])
+            self.assertEqual(client.post("/api/chat", json=payload).json(), final)
+        self.assertEqual(post.call_count, 4)
+        self.assertEqual(len(client.get("/api/runs/" + final["run_id"]).json()["messages"]), 2)
+
+    def test_chat_limits_and_deadline(self):
+        import time
+        from fastapi.testclient import TestClient
+        from apps.api.main import app, get_store
+        from apps.api.chat import ChatUnavailable, run_chat
+
+        def too_many(*args, before_tool, **kwargs):
+            for _ in range(9):
+                before_tool()
+            self.fail("ninth call was allowed")
+
+        with self.assertRaisesRegex(ChatUnavailable, "tool limit"):
+            run_chat(self.store, self.run, "Hello", "tool-budget", deadline=time.monotonic()+90,
+                     admit=lambda: None, execute=too_many)
+        app.dependency_overrides[get_store] = lambda: self.store
+        self.addCleanup(app.dependency_overrides.pop, get_store)
+        with patch.dict("os.environ", DEMO_PASSCODE="test", SESSION_SECRET="test-key"), TestClient(app, base_url="https://team.test") as client:
+            client.post("/api/access", json={"passcode": "test"})
+            first = dict(message="Hi", client_request_id=str(uuid4()), run_id=str(self.run))
+            for i in range(10):
+                response = client.post("/api/chat", json=first if i == 0 else dict(first, client_request_id=str(uuid4())))
+                self.assertEqual(response.status_code, 200)
+            self.assertEqual(client.post("/api/chat", json=first).status_code, 200)
+            limited = client.post("/api/chat", json=dict(first, client_request_id=str(uuid4())))
+            self.assertEqual(limited.status_code, 429)
+            self.assertGreater(int(limited.headers["Retry-After"]), 0)
+            with patch("apps.api.main.CHAT_TIMEOUT", 0):
+                self.assertEqual(client.post("/api/chat", json=first).status_code, 504)

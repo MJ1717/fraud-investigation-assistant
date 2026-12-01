@@ -1,0 +1,182 @@
+{
+  "development": {
+    "fixed": {
+      "scenarios": 40,
+      "trials": 42,
+      "passing_trials": 42,
+      "passing_unique_all_repeats": 40,
+      "turns": 53,
+      "passing_turns": 53,
+      "required_first_proposal": [
+        33,
+        33
+      ],
+      "executed_tools": [
+        38,
+        38
+      ],
+      "clarify_or_out_of_scope": [
+        15,
+        15
+      ],
+      "failed_http": 0,
+      "ungrounded_ids_or_scores": [],
+      "db_mismatches": 0,
+      "error_categories": {},
+      "classifier_calls": 33,
+      "lookups": 50,
+      "median_s": 0.015845459000047413,
+      "p95_s": 2.163944874999288,
+      "max_s": 2.3163763749998907,
+      "provider_usage": null
+    },
+    "live": {
+      "scenarios": 40,
+      "trials": 42,
+      "passing_trials": 39,
+      "passing_unique_all_repeats": 37,
+      "turns": 53,
+      "passing_turns": 49,
+      "required_first_proposal": [
+        32,
+        34
+      ],
+      "executed_tools": [
+        36,
+        38
+      ],
+      "clarify_or_out_of_scope": [
+        13,
+        15
+      ],
+      "failed_http": 2,
+      "ungrounded_ids_or_scores": [],
+      "db_mismatches": 0,
+      "error_categories": {
+        "route or tool targets": 4,
+        "classifier findings": 1,
+        "displayed score or decision": 1,
+        "clarification": 2,
+        "cited case IDs": 1
+      },
+      "classifier_calls": 32,
+      "lookups": 48,
+      "median_s": 1.7207306250002148,
+      "p95_s": 3.85676520800007,
+      "max_s": 4.018779124999128,
+      "provider_usage": null
+    }
+  },
+  "final": {
+    "fixed": {
+      "scenarios": 40,
+      "trials": 42,
+      "passing_trials": 14,
+      "passing_unique_all_repeats": 14,
+      "turns": 53,
+      "passing_turns": 20,
+      "required_first_proposal": [
+        15,
+        38
+      ],
+      "executed_tools": [
+        15,
+        38
+      ],
+      "clarify_or_out_of_scope": [
+        5,
+        15
+      ],
+      "failed_http": 0,
+      "ungrounded_ids_or_scores": [],
+      "db_mismatches": 4,
+      "error_categories": {
+        "route or tool targets": 33,
+        "cited case IDs": 13,
+        "classifier findings": 8,
+        "database side effects": 4,
+        "displayed score or decision": 3,
+        "current assessment": 2,
+        "clarification": 10
+      },
+      "classifier_calls": 39,
+      "lookups": 38,
+      "median_s": 0.006734500000675325,
+      "p95_s": 0.035980540998934885,
+      "max_s": 0.043925541000135127,
+      "provider_usage": {
+        "calls": 0,
+        "reserved": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "ledger_usd": 0.0
+      }
+    },
+    "live": {
+      "scenarios": 40,
+      "trials": 42,
+      "passing_trials": 40,
+      "passing_unique_all_repeats": 38,
+      "turns": 53,
+      "passing_turns": 51,
+      "required_first_proposal": [
+        31,
+        33
+      ],
+      "executed_tools": [
+        36,
+        38
+      ],
+      "clarify_or_out_of_scope": [
+        15,
+        15
+      ],
+      "failed_http": 0,
+      "ungrounded_ids_or_scores": [],
+      "db_mismatches": 0,
+      "error_categories": {
+        "route or tool targets": 2,
+        "cited case IDs": 1,
+        "classifier findings": 1,
+        "displayed score or decision": 1
+      },
+      "classifier_calls": 32,
+      "lookups": 50,
+      "median_s": 1.7107965420000255,
+      "p95_s": 3.4884983339998143,
+      "max_s": 4.540858999998818,
+      "provider_usage": {
+        "calls": 51,
+        "reserved": 0,
+        "input_tokens": 49375,
+        "output_tokens": 8077,
+        "ledger_usd": 0.00886858
+      }
+    }
+  },
+  "cost": {
+    "starting_ledger_usd": 0.009881395,
+    "development": {
+      "calls": 59,
+      "reserved": 0,
+      "input_tokens": 53338,
+      "output_tokens": 8339,
+      "ledger_usd": 0.0095033
+    },
+    "final": {
+      "calls": 51,
+      "reserved": 0,
+      "input_tokens": 49375,
+      "output_tokens": 8077,
+      "ledger_usd": 0.00886858
+    },
+    "live_browser": {
+      "calls": 2,
+      "reserved": 0,
+      "input_tokens": 2010,
+      "output_tokens": 355,
+      "ledger_usd": 0.0003785
+    },
+    "cumulative_usd": 0.028631775
+  }
+}

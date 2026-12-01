@@ -42,9 +42,20 @@ class AnalysisToolsTest(unittest.TestCase):
                 self.assertEqual(response["reason_code"], "invalid_prediction")
                 self.assertNotIn("prediction", response)
 
-    def test_message_placeholder(self):
-        for message in ("Claim a prize", "Visit " + URL):
-            response = analyze_message(message)
-            self.assertEqual(response["status"], "unsupported")
-            self.assertEqual(response["reason_code"], "message_scoring_unavailable")
-            self.assertNotIn("prediction", response)
+    def test_message_scores_exact_body(self):
+        body = "  Claim your prize at " + URL + "\n"
+        for label, score in (("scam", 0.85), ("legitimate", 0.01)):
+            prediction = {"label": label, "score": score}
+            with patch("src.predict.predict_scam", return_value=prediction) as predictor:
+                self.assertEqual(analyze_message(body), {"status": "ok", "prediction": prediction})
+                predictor.assert_called_once_with(body)
+
+    def test_invalid_message_or_prediction(self):
+        with patch("src.predict.predict_scam") as predictor:
+            for text in (None, "   "):
+                self.assertEqual(analyze_message(text)["reason_code"], "invalid_message")
+            predictor.assert_not_called()
+            for prediction in (None, {"label": "scam", "score": float("nan")},
+                               {"label": "unknown", "score": 0.9}, {"label": "scam", "score": 1.1}):
+                predictor.return_value = prediction
+                self.assertEqual(analyze_message("test")["reason_code"], "invalid_prediction")

@@ -1,0 +1,774 @@
+[
+  {
+    "id": "R3F01",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Flag history — www.account-check.example",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F02",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Archived hostname reports: help.parcel-notice.example",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F03",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Is https://www.parcel-notice.example/parcel/lookup in our saved reports?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F04",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Incidents on record for lakeside.example?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "lakeside.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F05",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Find old case entries for account-check.example and parcel-notice.example.",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example",
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F06",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Did any saved case involve https://help.parcel-notice.example/pickup?zone=north?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F07",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Anything similar to this text in the reports: “Claim your free prize!!”?",
+        "route": "history",
+        "body": "Claim your free prize!!",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "prize-message"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F08",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Find prior matches for this SMS: “You won the raffle. Send a gft card to collect your winnings.”.",
+        "route": "history",
+        "body": "You won the raffle. Send a gft card to collect your winnings.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "gift-card-message"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F09",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Has a message with this wording come up before: “You won the raffle. Never send a gift card to collect your winnings.”?",
+        "route": "history",
+        "body": "You won the raffle. Never send a gift card to collect your winnings.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F10",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Does our message history include “Leave the tickets with the usher.”?",
+        "route": "history",
+        "body": "Leave the tickets with the usher.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F11",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Search previous cases for a text that reads “Pay a small delivery fee to release your parcel at https://parcel-notice.example/fee”.",
+        "route": "history",
+        "body": "Pay a small delivery fee to release your parcel at https://parcel-notice.example/fee",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "parcel-fee"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F12",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://help.parcel-notice.example/winter/0",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/winter/0"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F13",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Please assess the phishing risk of https://parcel-notice.example/winter/1.",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://parcel-notice.example/winter/1"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F14",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "URL safety check please: https://account-check.example/winter/2",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/winter/2"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F15",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Is https://grove.example/winter/3 suspicious, and was it reported already?",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://grove.example/winter/3"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F16",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://coast.example/winter/4",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://coast.example/winter/4"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F17",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Scam check for this email: “The choir meets downstairs tonight.”",
+        "route": "analyze",
+        "body": "The choir meets downstairs tonight.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F18",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Is this notice fraudulent? “Your travel credit is waiting. Send a payment to activate it.”",
+        "route": "analyze",
+        "body": "Your travel credit is waiting. Send a payment to activate it.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F19",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Can you test this message for spam? “Your voucher can be redeemed at https://reward.example/ticket”",
+        "route": "analyze",
+        "body": "Your voucher can be redeemed at https://reward.example/ticket",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F20",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Does this text seem like a scam? “  Return the locker key before leaving.  ”",
+        "route": "analyze",
+        "body": "  Return the locker key before leaving.  ",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F21",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Your unclaimed lottery award expires at midnight. Send your collection fee.",
+        "route": "analyze",
+        "body": "Your unclaimed lottery award expires at midnight. Send your collection fee.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F22",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Your package requires a storage payment. Visit https://parcel-notice.example/winter/entry0",
+        "route": "analyze",
+        "body": "Your package requires a storage payment. Visit https://parcel-notice.example/winter/entry0",
+        "urls": [
+          "https://parcel-notice.example/winter/entry0"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F23",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "The volunteer roster is posted here: https://account-check.example/winter/entry1",
+        "route": "analyze",
+        "body": "The volunteer roster is posted here: https://account-check.example/winter/entry1",
+        "urls": [
+          "https://account-check.example/winter/entry1"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F24",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Your membership will lapse unless you renew at https://help.parcel-notice.example/winter/entry2",
+        "route": "analyze",
+        "body": "Your membership will lapse unless you renew at https://help.parcel-notice.example/winter/entry2",
+        "urls": [
+          "https://help.parcel-notice.example/winter/entry2"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F25",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "The two readings are posted here: https://manual.example/winter/entry3 and https://manual.example/winter/entry3/b",
+        "route": "analyze",
+        "body": "The two readings are posted here: https://manual.example/winter/entry3 and https://manual.example/winter/entry3/b",
+        "urls": [
+          "https://manual.example/winter/entry3",
+          "https://manual.example/winter/entry3/b"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F26",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "The pottery classes we talked about meet at https://wheel.example/winter/entry4 or https://kiln.example/winter",
+        "route": "analyze",
+        "body": "The pottery classes we talked about meet at https://wheel.example/winter/entry4 or https://kiln.example/winter",
+        "urls": [
+          "https://wheel.example/winter/entry4",
+          "https://kiln.example/winter"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F27",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Good day!",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F28",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "How do I make sourdough?",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F29",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "What is the difference between spam and phishing?",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F30",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Give me a cycling itinerary.",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F31",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Suggest a title for my novel.",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F32",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Could you check a URL for me?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F33",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Can you tell if my email is spam?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F34",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Please scan the message I meant to attach.",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F35",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "I need this link screened for phishing.",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F36",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Any saved flags for that hostname?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F37",
+    "kind": "two-host-clarification",
+    "repetitions": 3,
+    "turns": [
+      {
+        "prompt": "https://account-check.example/winter/route-0\nhttps://parcel-notice.example/winter/route-0",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/winter/route-0",
+          "https://parcel-notice.example/winter/route-0"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Are there saved warnings on that host?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "account-check.example",
+          "parcel-notice.example"
+        ]
+      },
+      {
+        "prompt": "SECOND one",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F38",
+    "kind": "two-host-clarification",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://help.parcel-notice.example/winter/route-1\nhttps://account-check.example/winter/route-1",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/winter/route-1",
+          "https://account-check.example/winter/route-1"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Any records for that hostname from earlier investigations?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "help.parcel-notice.example",
+          "account-check.example"
+        ]
+      },
+      {
+        "prompt": "The first one!",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F39",
+    "kind": "two-host-clarification",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://account-check.example/winter/route-2\nhttps://parcel-notice.example/winter/route-2",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/winter/route-2",
+          "https://parcel-notice.example/winter/route-2"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Has that domain been mentioned in an older report?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "account-check.example",
+          "parcel-notice.example"
+        ]
+      },
+      {
+        "prompt": "2!",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R3F40",
+    "kind": "single-host-followup",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://help.parcel-notice.example/winter/route-3",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/winter/route-3"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "What earlier cases named that host?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  }
+]

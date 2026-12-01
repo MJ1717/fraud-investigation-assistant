@@ -11,6 +11,8 @@ import time
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
+from apps.api.chat_mode import chat_mode
+
 router = APIRouter()
 COOKIE = "workspace_access"
 LIFETIME = 7 * 24 * 60 * 60
@@ -49,7 +51,7 @@ def require_login(request: Request):
 @router.get("/api/access")
 def status(request: Request):
     require_login(request)
-    return {"authenticated": True}
+    return {"authenticated": True, "chat_mode": chat_mode()}
 
 
 @router.post("/api/access")
@@ -75,10 +77,30 @@ def login(body: Login, request: Request, response: Response):
     local_http = request.url.scheme == "http" and request.url.hostname in ("localhost", "127.0.0.1", "::1")
     response.set_cookie(COOKIE, f"{payload}.{signature(payload)}", max_age=LIFETIME,
                         httponly=True, samesite="lax", secure=not local_http)
-    return {"authenticated": True}
+    return {"authenticated": True, "chat_mode": chat_mode()}
 
 
 @router.delete("/api/access")
 def logout(response: Response):
     response.delete_cookie(COOKIE, httponly=True, samesite="lax")
     return {"authenticated": False}
+
+
+_chat_times: dict[str, deque[float]] = {}
+
+
+def admit_chat(token: str):
+    """Single-worker rolling window keyed by the authenticated browser's cookie digest."""
+    session = hashlib.sha256(token.encode()).hexdigest()
+    now = time.monotonic()
+    with _lock:
+        for key, times in list(_chat_times.items()):
+            while times and times[0] <= now - 60:
+                times.popleft()
+            if not times:
+                del _chat_times[key]
+        times = _chat_times.setdefault(session, deque())
+        if len(times) >= 10:
+            raise HTTPException(429, "Chat rate limit reached.",
+                                headers={"Retry-After": str(max(1, math.ceil(60 - now + times[0])))})
+        times.append(now)

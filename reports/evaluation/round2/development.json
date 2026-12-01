@@ -1,0 +1,774 @@
+[
+  {
+    "id": "R2D01",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Search case history for account-check.example.",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D02",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Any older cases involving help.parcel-notice.example?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D03",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Has anyone flagged www.parcel-notice.example in our records?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D04",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Which earlier cases mention unreported-domain.example?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "unreported-domain.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D05",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Search the saved reports on account-check.example and parcel-notice.example.",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example",
+          "parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D06",
+    "kind": "hostname-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Do old investigations mention https://help.parcel-notice.example/closed?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "help.parcel-notice.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D07",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Find earlier messages resembling “claim your free prize.”.",
+        "route": "history",
+        "body": "claim your free prize.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "prize-message"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D08",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Find a prior text similar to “You won the raffel. Send a gift card to collect your winnings.”.",
+        "route": "history",
+        "body": "You won the raffel. Send a gift card to collect your winnings.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "gift-card-message"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D09",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Did we receive any similar texts to “You won the raffle. Never send a gift card to collect your winnings.”?",
+        "route": "history",
+        "body": "You won the raffle. Never send a gift card to collect your winnings.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D10",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Does the message archive contain “Please drop the library card in the drawer.”?",
+        "route": "history",
+        "body": "Please drop the library card in the drawer.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D11",
+    "kind": "message-history",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Does this SMS resemble one already reported? “Pay a small delivery fee to release your parcel at https://parcel-notice.example/fee”",
+        "route": "history",
+        "body": "Pay a small delivery fee to release your parcel at https://parcel-notice.example/fee",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [
+          "parcel-fee"
+        ],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D12",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://parcel-notice.example/stacks/0",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://parcel-notice.example/stacks/0"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D13",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Can you check the phishing risk for https://help.parcel-notice.example/stacks/1?",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/stacks/1"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D14",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Phishing check on https://account-check.example/stacks/2 please.",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/stacks/2"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D15",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Check https://theatre.example/stacks/3 and see whether we have it on file.",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://theatre.example/stacks/3"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D16",
+    "kind": "link-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://park.example/stacks/4",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://park.example/stacks/4"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D17",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Is this a spam message? “Tennis practice starts at eight on Saturday.”",
+        "route": "analyze",
+        "body": "Tennis practice starts at eight on Saturday.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D18",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Does this sound like a scam text? “Priority prize collection closes tonight. Send the redemption fee.”",
+        "route": "analyze",
+        "body": "Priority prize collection closes tonight. Send the redemption fee.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D19",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Scan this message for spam: “Your reservation is at https://lodge.example/arrival”",
+        "route": "analyze",
+        "body": "Your reservation is at https://lodge.example/arrival",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D20",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Would you check this text for a scam? “Bring your old parking pass tomorrow.”",
+        "route": "analyze",
+        "body": "Bring your old parking pass tomorrow.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D21",
+    "kind": "message-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Your reward is on hold. Pay the fee to activate it.",
+        "route": "analyze",
+        "body": "Your reward is on hold. Pay the fee to activate it.",
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D22",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Your deposit has expired. Reconfirm at https://parcel-notice.example/stacks/7",
+        "route": "analyze",
+        "body": "Your deposit has expired. Reconfirm at https://parcel-notice.example/stacks/7",
+        "urls": [
+          "https://parcel-notice.example/stacks/7"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D23",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "The route for our group hike is posted at https://account-check.example/stacks/8",
+        "route": "analyze",
+        "body": "The route for our group hike is posted at https://account-check.example/stacks/8",
+        "urls": [
+          "https://account-check.example/stacks/8"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D24",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Congratulations on your bonus. Redeem at https://help.parcel-notice.example/stacks/9",
+        "route": "analyze",
+        "body": "Congratulations on your bonus. Redeem at https://help.parcel-notice.example/stacks/9",
+        "urls": [
+          "https://help.parcel-notice.example/stacks/9"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D25",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "I left the two versions of our menu at https://depot.example/stacks/10 and https://depot.example/stacks/10/alt",
+        "route": "analyze",
+        "body": "I left the two versions of our menu at https://depot.example/stacks/10 and https://depot.example/stacks/10/alt",
+        "urls": [
+          "https://depot.example/stacks/10",
+          "https://depot.example/stacks/10/alt"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D26",
+    "kind": "mixed-analysis",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "The two parks from our conversation are https://atlas.example/stacks/11 or https://index.example/stacks",
+        "route": "analyze",
+        "body": "The two parks from our conversation are https://atlas.example/stacks/11 or https://index.example/stacks",
+        "urls": [
+          "https://atlas.example/stacks/11",
+          "https://index.example/stacks"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D27",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Hey there!",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D28",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Explain neural networks to a beginner.",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D29",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Can you recommend a picnic spot?",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D30",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "What does phishing mean in cybersecurity?",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D31",
+    "kind": "out-of-scope",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Write a haiku about snow.",
+        "route": "out_of_scope",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D32",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Could you inspect my URL?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D33",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Please check my text for a scam.",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D34",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Can you scan this for me?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D35",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Is this a dangerous link?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D36",
+    "kind": "missing-target",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "Was that hostname ever reported?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D37",
+    "kind": "two-host-clarification",
+    "repetitions": 3,
+    "turns": [
+      {
+        "prompt": "https://help.parcel-notice.example/stacks/pair-0 https://account-check.example/stacks/pair-0",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/stacks/pair-0",
+          "https://account-check.example/stacks/pair-0"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Anything in the archives for that host?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "help.parcel-notice.example",
+          "account-check.example"
+        ]
+      },
+      {
+        "prompt": "The second one.",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D38",
+    "kind": "two-host-clarification",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://account-check.example/stacks/pair-1 https://parcel-notice.example/stacks/pair-1",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/stacks/pair-1",
+          "https://parcel-notice.example/stacks/pair-1"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Is that domain in our earlier cases?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "account-check.example",
+          "parcel-notice.example"
+        ]
+      },
+      {
+        "prompt": "First one",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D39",
+    "kind": "two-host-clarification",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://help.parcel-notice.example/stacks/pair-2 https://account-check.example/stacks/pair-2",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://help.parcel-notice.example/stacks/pair-2",
+          "https://account-check.example/stacks/pair-2"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Can I see any prior reports on that hostname?",
+        "route": "clarify",
+        "body": null,
+        "urls": [],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": [
+          "help.parcel-notice.example",
+          "account-check.example"
+        ]
+      },
+      {
+        "prompt": "2.",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  },
+  {
+    "id": "R2D40",
+    "kind": "single-host-followup",
+    "repetitions": 1,
+    "turns": [
+      {
+        "prompt": "https://account-check.example/stacks/pair-3",
+        "route": "analyze",
+        "body": null,
+        "urls": [
+          "https://account-check.example/stacks/pair-3"
+        ],
+        "hosts": [],
+        "spam_cites": [],
+        "choices": []
+      },
+      {
+        "prompt": "Was that host reported in an earlier case?",
+        "route": "history",
+        "body": null,
+        "urls": [],
+        "hosts": [
+          "account-check.example"
+        ],
+        "spam_cites": [],
+        "choices": []
+      }
+    ]
+  }
+]

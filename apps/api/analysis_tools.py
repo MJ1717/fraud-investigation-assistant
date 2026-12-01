@@ -61,6 +61,24 @@ def analyze_url(url: str) -> dict:
 
 
 def analyze_message(text: str) -> dict:
-    """Accept message text while the model team defines spam scoring."""
-    return {"status": "unsupported", "reason_code": "message_scoring_unavailable",
-            "message": "Message scoring is unavailable."}
+    """Score the selected message body with the fine-tuned scam classifier."""
+    if not isinstance(text, str) or not text.strip():
+        return {"status": "unsupported", "reason_code": "invalid_message",
+                "message": "Provide a non-empty message."}
+    try:
+        prediction = predict.predict_scam(text)
+    except OSError:
+        logger.exception("Message model unavailable")
+        return {"status": "error", "reason_code": "model_unavailable",
+                "message": "Message scoring is unavailable.", "retryable": True}
+    except Exception:
+        logger.exception("Message predictor failed")
+        return {"status": "error", "reason_code": "prediction_failed",
+                "message": "Message scoring failed.", "retryable": False}
+
+    score = prediction.get("score") if isinstance(prediction, dict) else None
+    if (type(score) not in (int, float) or not 0 <= score <= 1
+            or prediction.get("label") not in ("scam", "legitimate")):
+        return {"status": "error", "reason_code": "invalid_prediction",
+                "message": "The message predictor returned an invalid result.", "retryable": False}
+    return {"status": "ok", "prediction": {"label": prediction["label"], "score": score}}

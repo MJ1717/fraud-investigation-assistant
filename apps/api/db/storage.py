@@ -45,11 +45,12 @@ def migrate(dsn: str, *, reset_private: bool = False) -> None:
                             WHERE table_schema = current_schema() AND table_name = 'investigations'
                             AND column_name = 'summary')""").fetchone()[0]:
             conn.execute((directory / "005_case_findings.sql").read_text())
+        conn.execute((directory / "006_chat_turns.sql").read_text())
         with conn.cursor(name="unindexed_spam") as rows:
             rows.execute("""SELECT s.investigation_id, i.spam_text FROM case_spam s
                             JOIN investigations i ON i.id = s.investigation_id
                             WHERE s.normalized_text IS NULL AND s.result->>'status' = 'ok'
-                              AND s.result #>> '{prediction,label}' = 'spam'""")
+                              AND s.result #>> '{prediction,label}' IN ('spam','scam')""")
             while batch := rows.fetchmany(256):
                 with conn.cursor() as updates:
                     updates.executemany("UPDATE case_spam SET normalized_text = %s WHERE investigation_id = %s",
@@ -76,7 +77,7 @@ def insert_model_result(conn, source, key, result):
     if key == "spam":
         if not source["check_spam"]:
             raise ValueError("unexpected_spam_result")
-        flagged = result["status"] == "ok" and result["prediction"].get("label") == "spam"
+        flagged = result["status"] == "ok" and result["prediction"].get("label") in ("spam", "scam")
         normalized = normalize_text(source["spam_text"]) if flagged else None
         conn.execute("""INSERT INTO case_spam (investigation_id, result, normalized_text)
                         VALUES (%s,%s,%s)""", (source["id"], Jsonb(result), normalized))
@@ -115,31 +116,26 @@ class InvestigationStore:
                 ) first_message ON true ORDER BY r.updated_at DESC, r.id
             """).fetchall()
 
-    def record_chat(self, run_id, text, client_request_id, reply):
-        """Commit a full setup turn atomically, including a first-turn retry."""
+    def open_chat_run(self, request_id):
+        """First-turn retries resolve to the same run, even after a lost response."""
         with self.connect() as conn:
-            if run_id is None:
-                run_id = conn.execute(
-                    """INSERT INTO runs (id, opening_request_id) VALUES (%s,%s)
-                       ON CONFLICT (opening_request_id) DO UPDATE
-                       SET opening_request_id = EXCLUDED.opening_request_id RETURNING id""",
-                    (uuid4(), client_request_id),
-                ).fetchone()["id"]
-            self._append(conn, run_id, "user", text, client_request_id)
-            self._append(conn, run_id, "assistant", reply, client_request_id)
-        return run_id
+            return conn.execute(
+                """INSERT INTO runs (id, opening_request_id) VALUES (%s,%s)
+                   ON CONFLICT (opening_request_id) DO UPDATE
+                   SET opening_request_id = EXCLUDED.opening_request_id RETURNING id""",
+                (uuid4(), request_id),
+            ).fetchone()["id"]
 
     def append_message(self, run_id, role, text, client_request_id, **targets):
         with self.connect() as conn:
             return self._append(conn, run_id, role, text, client_request_id, **targets)
 
     def _append(self, conn, run_id, role, text, client_request_id, *,
-                check_spam=False, accepted_urls=(), spam_text=None, tool_results=()):
+                check_spam=False, accepted_urls=(), spam_text=None, tool_results=(), investigation_id=None):
         if check_spam and spam_text is None:
             spam_text = text
         urls = list(accepted_urls)
         results = list(tool_results)
-        investigation_id = uuid4() if check_spam or urls else None
         run = conn.execute(
             "SELECT id FROM runs WHERE id = %s FOR UPDATE",
             (run_id,),
@@ -164,15 +160,22 @@ class InvestigationStore:
                VALUES (%s,%s,%s,%s,%s) RETURNING *""",
             (run_id, role, text, client_request_id, Jsonb(results)),
         ).fetchone()
-        if investigation_id is not None:
-            conn.execute("""INSERT INTO investigations (id, source_message_id, check_spam, accepted_urls, spam_text)
-                            VALUES (%s,%s,%s,%s,%s)""", (investigation_id, row["id"], check_spam, urls, spam_text))
+        if check_spam or urls:
+            investigation_id = self.attach_investigation(conn, run_id, row["id"], spam_text, urls, investigation_id=investigation_id)
         row["investigation_id"] = investigation_id
         conn.execute(
-            """UPDATE runs SET current_investigation_id = COALESCE(%s, current_investigation_id),
-               updated_at = clock_timestamp() WHERE id = %s""", (investigation_id, run_id),
+            """UPDATE runs SET updated_at = clock_timestamp() WHERE id = %s""", (run_id,),
         )
         return row
+
+    @staticmethod
+    def attach_investigation(conn, run_id, message_id, spam_text, urls, *, investigation_id=None):
+        investigation_id = investigation_id or uuid4()
+        conn.execute("""INSERT INTO investigations (id, source_message_id, check_spam, accepted_urls, spam_text)
+                        VALUES (%s,%s,%s,%s,%s)""",
+                     (investigation_id, message_id, spam_text is not None, list(urls), spam_text))
+        conn.execute("UPDATE runs SET current_investigation_id = %s WHERE id = %s", (investigation_id, run_id))
+        return investigation_id
 
     def read_run(self, run_id):
         with self.connect() as conn:

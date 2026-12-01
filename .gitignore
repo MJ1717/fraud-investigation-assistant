@@ -50,6 +50,8 @@ __pycache__/
 flagged/
 .gradio/
 
+/.local/plan7-live.sqlite3*
+
 # Local application dependencies and build output
 /apps/api/.venv/
 /apps/web/node_modules/

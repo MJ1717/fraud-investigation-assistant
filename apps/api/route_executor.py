@@ -26,9 +26,10 @@ def _predict(adapter, target, hostname=None):
     return result
 
 
-def _lookups(tools, text, hosts):
+def _lookups(tools, text, hosts, before_tool):
     reports = []
     for name, arguments in lookup_requests(text, hosts):
+        before_tool("searching")
         if name == "find_related_spam_reports":
             result = tools.find_related_spam_reports(**arguments)
         else:
@@ -39,7 +40,7 @@ def _lookups(tools, text, hosts):
 
 def execute_route(decision: RouteDecision | Clarification, *, store: InvestigationStore, run_id,
                   user_text: str, client_request_id: str, spam_predictor=analyze_message,
-                  phishing_predictor=analyze_url) -> dict:
+                  phishing_predictor=analyze_url, before_tool=lambda stage: None) -> dict:
     """For analysis, store the source turn and resume any work already committed for its request ID."""
     output = {"status": "ok", "route": decision.route, "tool_results": [], "related_reports": [],
               "assessment": "not_applicable", "case_id": None}
@@ -54,7 +55,7 @@ def execute_route(decision: RouteDecision | Clarification, *, store: Investigati
             if not run:
                 raise KeyError("run_not_found")
             tools = ReviewTools(store, exclude_id=run["current_investigation_id"])
-            output["related_reports"] = _lookups(tools, decision.message_text, decision.hostnames)
+            output["related_reports"] = _lookups(tools, decision.message_text, decision.hostnames, before_tool)
             return output
         if decision.route != "analyze":
             raise ValueError("unknown_route")
@@ -73,6 +74,7 @@ def execute_route(decision: RouteDecision | Clarification, *, store: Investigati
             if "spam" in decision.checks:
                 body = decision.message_text
                 if "spam" not in recorded:
+                    before_tool("checking_message")
                     recorded["spam"] = _predict(spam_predictor, body)
                     receipt = tools.record_spam_result(body, recorded["spam"])
                     if receipt["status"] != "ok":
@@ -82,6 +84,7 @@ def execute_route(decision: RouteDecision | Clarification, *, store: Investigati
             for position, url in enumerate(decision.urls):
                 key = str(position)
                 if key not in recorded:
+                    before_tool("checking_link")
                     recorded[key] = _predict(phishing_predictor, url, extract_hostname(url))
                     receipt = tools.record_phishing_result(position, url, recorded[key])
                     if receipt["status"] != "ok":
@@ -93,11 +96,12 @@ def execute_route(decision: RouteDecision | Clarification, *, store: Investigati
             if state["saved_at"] is not None:
                 return {**output, "related_reports": state["related_reports"], "assessment": state["assessment"],
                         "case_id": str(investigation), "already_existed": True}
-            reports = _lookups(tools, decision.message_text, map(extract_hostname, decision.urls))
+            reports = _lookups(tools, decision.message_text, map(extract_hostname, decision.urls), before_tool)
             output["related_reports"] = reports
             for report in reports:
                 if report["result"].get("reason_code") == "database_unavailable":
                     return {**output, **report["result"]}
+            before_tool("finalizing")
             receipt = tools.save_case()
             return {**output, **receipt}
     except psycopg.Error:
