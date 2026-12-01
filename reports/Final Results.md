@@ -24,8 +24,14 @@ borderline phishing links ($30) instead of opening them ($150).
 
 ## 2. In Plain Words
 
-The rules as you'd explain them to the person who acts on them. No code,
-no jargon.
+Every link gets a phishing score from 0 to 1 when someone clicks it.
+
+- **Below 0.42: open.** The link opens normally and the user sees
+  nothing.
+- **From 0.42 to 0.76: warn.** The user sees a warning page saying the
+  link may be phishing, and can go back or continue at their own risk.
+- **0.76 or above: block.** The link does not open. The user is told it
+  looks like phishing and can report it if they think it is a mistake.
 
 ## 3. Comparison on the Test Set
 
