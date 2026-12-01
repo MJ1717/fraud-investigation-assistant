@@ -8,8 +8,19 @@ report that uses the test set, once, for the comparison in section 3.
 
 ## 1. Decision Layer
 
-How scores become decisions (D3.1): the thresholds and rules, chosen from
-the cost table in `src/decision.py`, and how you chose them on validation.
+We use two thresholds on the CharCNN's score: below 0.42 we open the
+link, from 0.42 to 0.76 we warn, and at 0.76 or above we block.
+
+We chose them on the validation set (`choose_thresholds()` in
+`src/decision.py`). We tried about 5,000 warn/block pairs and kept the
+one with the lowest total cost under our D1 cost table, while blocking at
+most 1% of legitimate links (the track target) and warning or blocking at
+most 5% (our cap, so warnings stay rare enough to be read). The result
+is saved in `models/thresholds.json`, which `predict()` reads.
+
+On validation, this costs $527,435, compared with $613,515 for the D2
+model's single threshold: 14% less. The saving comes from warning on
+borderline phishing links ($30) instead of opening them ($150).
 
 ## 2. In Plain Words
 

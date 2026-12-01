@@ -27,6 +27,8 @@ Input, by track:
 
 from __future__ import annotations
 
+import json
+
 import numpy as np
 import pandas as pd
 
@@ -129,7 +131,17 @@ def load_model():
 
     return model
 
+
+def load_thresholds() -> dict:
+    """The warn and block thresholds chosen on validation by
+    decision.choose_thresholds() and saved in models/thresholds.json."""
+    path = Path(__file__).resolve().parent.parent / "models" / "thresholds.json"
+    with open(path) as f:
+        return json.load(f)
+
+
 _MODEL = None
+_THRESHOLDS = None
 
 
 def predict(x, model=None) -> dict:
@@ -141,11 +153,13 @@ def predict(x, model=None) -> dict:
     track = config.require_track()
     validate_input(track, x)
 
-    global _MODEL
+    global _MODEL, _THRESHOLDS
     if model is None:
         if _MODEL is None:
             _MODEL = load_model()
         model = _MODEL
+    if _THRESHOLDS is None:
+        _THRESHOLDS = load_thresholds()
 
     if track == 6:
       host = data.extract_hostname(x)
@@ -157,24 +171,28 @@ def predict(x, model=None) -> dict:
       with torch.inference_mode():
           logits = model(X)
           score = torch.sigmoid(logits).item()  # the model sees this, not the URL; return it as "host"
-      threshold = 0.6922301054000854
+      # Thresholds chosen on validation by decision.choose_thresholds() (D3.1).
+      warn_t = _THRESHOLDS["warn"]
+      block_t = _THRESHOLDS["block"]
 
-      if score >= threshold:
+      if score >= block_t:
           decision = "block"
           reasons = [
-              f"Phishing score {score:.4f} meets or exceeds "
-              f"the validation-selected threshold of {threshold:.4f}."
+              f"Phishing score {score:.2f} is at or above the block "
+              f"threshold of {block_t:.2f}."
+          ]
+      elif score >= warn_t:
+          decision = "warn"
+          reasons = [
+              f"Phishing score {score:.2f} is between the warn threshold "
+              f"of {warn_t:.2f} and the block threshold of {block_t:.2f}."
           ]
       else:
           decision = "open"
           reasons = [
-              f"Phishing score {score:.4f} is below "
-              f"the validation-selected threshold of {threshold:.4f}."
-          ]  
-    # TODO D2.6: build the features for x (src/features.py), score them with
-    # model, turn the score into a decision with your thresholds
-    # (src/decision.py), fill in reasons, and return the dict. Run it through
-    # validate_output(track, out) before returning.
+              f"Phishing score {score:.2f} is below the warn threshold "
+              f"of {warn_t:.2f}."
+          ]
       out = {
         "score": score,
         "decision": decision,
