@@ -4,6 +4,10 @@ The table format is provided. The numbers are yours (D1.6), and the rules
 that turn scores into decisions are yours too (D3.1).
 """
 
+import json
+
+import numpy as np
+
 import config
 
 # The decisions each track's system can make. predict() must return one of
@@ -66,15 +70,77 @@ def check_costs(track: int | None = None) -> None:
         )
 
 
-def choose_thresholds(y_true, scores, amounts=None):
-    """Pick the thresholds (one, or two for tracks with a middle decision)
-    that minimise total cost under COSTS on the validation set.
+THRESHOLDS_PATH = config.MODELS_DIR / "thresholds.json"
 
-    Returns a dict like {"block": 0.91} or {"verify": 0.4, "decline": 0.8},
-    which predict() reads to turn a score into a decision.
+# Track 6 target: block at most 1% of legitimate links.
+BLOCK_CAP = 0.01
+# Our cap on the middle decision: warn or block at most 5% of legitimate
+# links, so that warnings stay rare enough for people to read them.
+ACTION_CAP = 0.05
 
-    TODO D3.1: implement. Sweep candidate thresholds, compute total cost at
-    each with COSTS (and the amounts, where a cost is "amount"), keep the
-    cheapest. Save the result to models/thresholds.json.
+
+def evaluate(y_true, scores, warn_t, block_t):
+    """Total cost under COSTS, plus the two rates the caps check, links
+    scoring at or above block_t are blocked, those at or above warn_t are
+    warned, and the rest are opened.
+
+    Returns (cost, block_rate, action_rate), where block_rate is the share
+    of legitimate links blocked and action_rate the share warned or blocked.
     """
-    raise NotImplementedError("TODO D3.1: implement choose_thresholds in src/decision.py")
+    y_true = np.asarray(y_true)
+    scores = np.asarray(scores)
+    legit = y_true == 0
+    phish = y_true == 1
+
+    block = scores >= block_t
+    warn = (scores >= warn_t) & ~block
+    open_ = scores < warn_t
+
+    # (legit, open) and (fraud, block) are correct decisions and cost $0.
+    cost = (COSTS[("legit", "warn")] * (legit & warn).sum()
+            + COSTS[("legit", "block")] * (legit & block).sum()
+            + COSTS[("fraud", "open")] * (phish & open_).sum()
+            + COSTS[("fraud", "warn")] * (phish & warn).sum())
+
+    block_rate = (legit & block).sum() / legit.sum()
+    action_rate = (legit & (warn | block)).sum() / legit.sum()
+    return float(cost), float(block_rate), float(action_rate)
+
+
+def choose_thresholds(y_true, scores, amounts=None, n_candidates=101,
+                      block_cap=BLOCK_CAP, action_cap=ACTION_CAP, save=True):
+    """Pick the warn and block thresholds that minimise total cost under
+    COSTS on the validation set, while blocking at most block_cap and
+    warning or blocking at most action_cap of legitimate links.
+
+    Candidates are quantiles of the validation scores. warn == block is
+    allowed and means no warn zone. amounts is unused on Track 6, where
+    every cost is a fixed dollar figure.
+
+    Returns {"warn": ..., "block": ...} and, if save is True, writes it to
+    models/thresholds.json for predict() to read.
+    """
+    scores = np.asarray(scores)
+    candidates = np.unique(np.quantile(scores, np.linspace(0, 1, n_candidates)))
+
+    results = []
+    for warn_t in candidates:
+        for block_t in candidates:
+            if warn_t > block_t:
+                continue  # warn must be at or below block
+            cost, block_rate, action_rate = evaluate(y_true, scores, warn_t, block_t)
+            if block_rate <= block_cap and action_rate <= action_cap:
+                results.append((cost, warn_t, block_t))
+
+    if not results:
+        raise ValueError("No threshold pair meets both caps; loosen a cap or add candidates")
+
+    _, warn_t, block_t = min(results)
+    thresholds = {"warn": float(warn_t), "block": float(block_t)}
+
+    if save:
+        THRESHOLDS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(THRESHOLDS_PATH, "w") as f:
+            json.dump(thresholds, f, indent=2)
+
+    return thresholds
