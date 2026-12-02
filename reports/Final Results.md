@@ -76,4 +76,4 @@ or poster.
 
 ## 7. Mentor Notes
 
-What the last mentor session raised and what changed because of it.
+Nothing changed since the model outperforms the decision tree.
