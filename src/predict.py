@@ -8,7 +8,8 @@ Output, for every track:
 
     {"score": float, "decision": str, "reasons": list[str]}
 
-plus "host" (the hostname that was scored) on Track 6, and optionally
+plus "host" (the hostname that was scored) and "time_ms" (how long scoring
+took, in milliseconds, not counting the first-call model load) on Track 6, and optionally
 "gate" (which rule fired) on Track 1. "decision" must be one of
 decision.DECISIONS[track]. "reasons" is for the person reading the demo:
 short strings, most important first, and an empty list is allowed.
@@ -28,6 +29,7 @@ Input, by track:
 from __future__ import annotations
 
 import json
+import time
 
 import numpy as np
 import pandas as pd
@@ -162,6 +164,7 @@ def predict(x, model=None) -> dict:
         _THRESHOLDS = load_thresholds()
 
     if track == 6:
+      start = time.perf_counter()  # after the model is loaded, so loading isn't timed
       host = data.extract_hostname(x)
 
       encoded = encode_hostname(host)
@@ -197,7 +200,8 @@ def predict(x, model=None) -> dict:
         "score": score,
         "decision": decision,
         "reasons": reasons,
-        "host": host
+        "host": host,
+        "time_ms": (time.perf_counter() - start) * 1000,
     }
 
     return validate_output(track, out)
