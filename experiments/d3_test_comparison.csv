@@ -1,0 +1,4 @@
+system,total_cost,FP_blocked,FP_warned_or_blocked,legit_block_rate,legit_action_rate,phish_blocked,phish_warned_or_blocked
+Do nothing (open all),1895550.0,0,0,0.0,0.0,0.0,0.0
+"D2 CNN, single threshold",602040.0,206,206,0.010188436619021713,0.010188436619021713,0.6840231067500198,0.6840231067500198
+Decision layer,519139.0,158,897,0.007814431969929274,0.04436421187991493,0.6707288122180898,0.7420273799161193

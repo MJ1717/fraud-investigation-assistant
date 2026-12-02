@@ -35,8 +35,29 @@ Every link gets a phishing score from 0 to 1 when someone clicks it.
 
 ## 3. Comparison on the Test Set
 
-Baseline, main model and final system on the untouched test set: your
-metric, and total cost under your cost table.
+We ran the test set once, after the model, thresholds and cost table were
+final (`notebooks/d3_test_eval.ipynb`; results in
+`experiments/d3_test_comparison.csv`). Track 6 has no existing rule, so
+there are three rows. Recall at FPR ≤ 1% is 68.3% on test (67.8% on
+validation) for both CNN rows.
+
+| System (test set) | Phishing blocked | Phishing warned or blocked | Legit blocked (FP) | Legit warned or blocked (FP) | Total cost |
+| --- | --- | --- | --- | --- | --- |
+| Do nothing (open all) | 0% | 0% | 0 (0%) | 0 (0%) | $1,895,550 |
+| D2 CNN, block at 0.69 | 68.4% | 68.4% | 206 (1.02%) | 206 (1.02%) | $602,040 |
+| Decision layer (warn 0.42, block 0.76) | 67.1% | 74.2% | 158 (0.78%) | 897 (4.44%) | $519,139 |
+
+Test matches validation. The decision layer costs 13.8% less than the D2
+model on test (14.0% on validation) and 73% less than doing nothing. It
+stays inside both caps: 0.78% of legitimate links blocked (target ≤ 1%)
+and 4.44% warned or blocked (cap ≤ 5%), against 0.74% and 4.25% on
+validation. The D2 single threshold slightly overshoots the 1% target on
+test (1.02%, 206 links instead of about 202), because its threshold sat
+right at 1% on validation and a fresh sample varies a little. The decision
+layer's block threshold has more margin, so it does not.
+
+Speed: scoring one link with `predict()` takes 0.61 ms at the median and
+0.77 ms at the 95th percentile (300 validation links, CPU).
 
 ## 4. Demo
 
