@@ -21,6 +21,14 @@ CAPABILITIES = "I can check a link for phishing, check a message for scams, or l
 ASK_TARGET = "What link or message would you like me to check?"
 # Keep URL paths, fragments, and query strings intact when matching evidence.
 _URL = re.compile(r"""\bhttps?://(?:(?![,;]https?://)[^\s<>"“”‘’`])+""", re.I)
+# Match a whole, standalone DNS name, never a substring of an email or URL.
+_DNS_LABEL = r"[^\W_](?:(?:[^\W_]|-){0,61}[^\W_])?"
+_BARE_HOST = (
+    r"""(?<![^\s"'“‘(<`])"""
+    rf"(?:{_DNS_LABEL}\.)+(?:[^\W\d_]{{2,63}}|xn--[a-z0-9-]{{1,59}})"
+    r"""(?=$|[\s"'”’)>`]|[.,;!?](?=$|\s))"""
+)
+_LINK = re.compile(rf"{_URL.pattern}|{_BARE_HOST}", re.I)
 _HOST = re.compile(r"(?<![\w.@/-])(?:[\w-]+\.)+[\w-]+(?![\w-]|\.\w)", re.UNICODE)
 _QUOTED_BODY = re.compile(r'“([^”]*)”|"([^"]*)"|‘([^’]*)’', re.DOTALL)
 
@@ -71,6 +79,9 @@ class RouteTurn(dspy.Signature):
     set checks=["spam"], copy the entire quoted body into message_text, and set phishing_targets=[].
     A URL inside that body remains part of the message. The user need not say "only".
     A request to check a link for phishing selects phishing alone, with message_text=null.
+    A hostname without a scheme is also a link. For 'are these phishing link? "canada.com"'
+    or just 'canada.com', select analyze, checks=["phishing"], phishing_targets=["canada.com"].
+    Copy the hostname exactly as submitted. Never add a scheme or change an explicit scheme.
     Treat a short search label followed by a host as a request, even without a verb or question mark.
     For example, "Past incidents: notices.example" requests history, checks=["phishing"],
     phishing_targets=["notices.example"], message_text=null. Words about prior flags, archived
@@ -144,10 +155,11 @@ class RoutingError(Exception):
     """The predictor failed or proposed an invalid decision. There are no executable targets."""
 
 
-def _link_candidates(text: str) -> list[set[str]]:
+def _link_candidates(text: str, *, include_bare_hosts: bool = True) -> list[set[str]]:
     """Accept the exact token or the link before conventional prose punctuation."""
     links = []
-    for match in _URL.finditer(text):
+    pattern = _LINK if include_bare_hosts else _URL
+    for match in pattern.finditer(text):
         url = match.group()
         candidates = {url}
         if url != text.strip():
@@ -181,6 +193,10 @@ def _host(target: str) -> str:
         return validated_url_hostname(target)
     except (TypeError, ValueError) as exc:
         raise RoutingError("invalid_url_target") from exc
+
+
+def _analysis_url(target: str) -> str:
+    return target if _URL.match(target) else "https://" + target
 
 
 def _submitted_message(message: str, text: str) -> str:
@@ -293,7 +309,7 @@ def _resolve(proposal: Proposal, text: str, active: dict,
         return _previous_decision(proposal, text, active)
     if message is not None:
         message = _submitted_message(message, text)
-    available = _link_candidates(text)
+    available = _link_candidates(text, include_bare_hosts=route == "analyze")
     if route == "history":
         for occurrence in available:
             # A history lookup can name the host of a supplied URL. Keep its aliases
@@ -314,6 +330,7 @@ def _resolve(proposal: Proposal, text: str, active: dict,
     resolved = []
     for target in targets:
         if route == "analyze":
+            target = _analysis_url(target)
             _host(target)
             resolved.append(target)
         else:
@@ -332,7 +349,8 @@ def _resolve(proposal: Proposal, text: str, active: dict,
         # The user may also have supplied a separate link outside the message.
         remaining = iter(targets)
         for choices in _link_candidates(message):
-            if not any(target in choices for target in remaining):
+            urls = {_analysis_url(value) for value in choices}
+            if not any(target in urls for target in remaining):
                 raise RoutingError("incomplete_mixed_targets")
 
     if "spam" in checks and message is None:

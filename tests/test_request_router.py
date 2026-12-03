@@ -78,6 +78,33 @@ def labeled_turns():
 
 
 class RequestRouterTest(unittest.TestCase):
+    def test_phishing_analysis_accepts_submitted_hostname_and_preserves_explicit_scheme(self):
+        for target, url in (("canada.com", "https://canada.com"),
+                            ("www.Canada.com", "https://www.Canada.com"),
+                            ("http://canada.com", "http://canada.com"),
+                            ("https://canada.com", "https://canada.com")):
+            for text in (target, f'are these phishing link? "{target}"'):
+                with self.subTest(text=text):
+                    decision = classify(text, fixture("analyze", "phishing", phishing_targets=[target]))
+                    self.assertEqual(decision, RouteDecision("analyze", ("phishing",), urls=(url,)))
+
+    def test_bare_hostname_must_be_a_complete_submitted_target(self):
+        for text, target in (("canada.com", "https://canada.com"), ("canada.com", "other.com"),
+                             ("www.canada.com", "canada.com"), ("me@canada.com", "canada.com"),
+                             ("https://elsewhere.org/canada.com", "canada.com"),
+                             ("canada.com/path", "canada.com"), ("ftp://canada.com", "canada.com")):
+            with self.subTest(text=text, target=target), self.assertRaises(RoutingError):
+                classify(text, fixture("analyze", "phishing", phishing_targets=[target]))
+
+    def test_mixed_body_keeps_bare_hostname_and_explicit_url_in_order(self):
+        body = f"Visit canada.com or {URL}."
+        prop = fixture("analyze", "spam", "phishing", message_text=body, phishing_targets=["canada.com", URL])
+        self.assertEqual(classify(body, prop), RouteDecision("analyze", ("spam", "phishing"), body,
+                                                              ("https://canada.com", URL)))
+        prop["phishing_targets"] = [URL]
+        with self.assertRaises(RoutingError):
+            classify(body, prop)
+
     def test_labeled_turns_through_dspy(self):
         for text, proposal, expected in labeled_turns():
             with self.subTest(text=text), dspy.context(lm=DummyLM([{"proposal": proposal}])):
@@ -225,7 +252,8 @@ class RequestRouterTest(unittest.TestCase):
 
     def test_limits_before_model_call(self):
         predictor = Mock(side_effect=AssertionError("predictor called"))
-        for turn in ("", "🙂" * 10001, f"{URL} {SECOND} {URL}", f"{URL},{SECOND},{URL}"):
+        for turn in ("", "🙂" * 10001, f"{URL} {SECOND} {URL}", f"{URL},{SECOND},{URL}",
+                     f"canada.com other.example {URL}"):
             self.assertIsInstance(route_request(turn, predictor=predictor), Clarification)
         predictor.assert_not_called()
         body = "🙂" * 10000
