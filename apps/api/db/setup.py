@@ -10,6 +10,8 @@ from apps.api.db.storage import migrate
 
 
 def database_dsn():
+    if url := os.getenv("DATABASE_URL"):
+        return make_conninfo(url, connect_timeout=3)
     return make_conninfo(host="127.0.0.1", port=55432, dbname=os.environ["POSTGRES_DB"],
                          user=os.environ["POSTGRES_USER"], password=os.environ["POSTGRES_PASSWORD"],
                          connect_timeout=3)
