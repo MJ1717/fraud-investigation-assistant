@@ -67,7 +67,7 @@ try.
 ## 5. README
 
 The repository README explains what's in the repo and how to run it; say so
-here and point to it.
+here and point to it. Refer to README.md.
 
 ## 6. Showcase
 
