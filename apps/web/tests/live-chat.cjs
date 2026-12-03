@@ -47,7 +47,7 @@ const assert = require('node:assert/strict');
    for (const check of first.tool_results) {
      const pred = check.result.prediction;
      assert.equal(pred.decision,'open');
-     assert.ok(first.reply.includes('The model didn’t flag '+pred.host+' for phishing.'));
+     assert.ok(first.reply.includes('Based on its hostname, '+pred.host+' looks safe to open. Double-check the address before entering a password or payment details.'));
      assert.ok(details.includes('Model score · '+pred.score.toFixed(4)));
      assert.ok(!first.reply.includes(pred.score.toFixed(4)));
    }
@@ -142,7 +142,7 @@ const assert = require('node:assert/strict');
    assert.equal(message.result.prediction.label, 'scam');
    assert.ok(mixed.reply.includes('Don’t send the $50 gift card.'));
    assert.equal(link.result.prediction.host, 'example.org');
-   assert.ok(mixed.reply.includes('The model didn’t flag example.org for phishing. That doesn’t make the message trustworthy.'));
+   assert.ok(mixed.reply.includes('Based on its hostname, example.org looks safe to open. Double-check the address before entering a password or payment details. That doesn’t make the message trustworthy.'));
    const mixedDetails = page.locator('.evidence').last();
    await mixedDetails.locator('summary').click();
    for (const check of mixed.tool_results) {

@@ -129,7 +129,7 @@ def grade(turn, data, proposals, deltas):
         expected_wording = {
             "scam": "This message looks like a scam.",
             "legitimate": "The model didn’t flag this message as a scam.",
-            "open": f"The model didn’t flag {host} for phishing.",
+            "open": f"Based on its hostname, {host} looks safe to open.",
             "block": f"The model flagged {host} for phishing.",
             "warn": f"The model returned a phishing warning for {host}.",
         }

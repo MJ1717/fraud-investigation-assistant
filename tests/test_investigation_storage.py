@@ -834,7 +834,7 @@ class StorageTests(unittest.TestCase):
             for check in first["tool_results"]:
                 prediction = check["result"]["prediction"]
                 self.assertEqual(prediction["decision"], "open")
-                self.assertIn(f"The model didn’t flag {prediction['host']} for phishing.", first["reply"])
+                self.assertIn(f"Based on its hostname, {prediction['host']} looks safe to open.", first["reply"])
                 self.assertNotIn(f"{prediction['score']:.4f}", first["reply"])
             question = send("Have we seen that host before?")
             self.assertEqual(question["route"], "clarify")

@@ -31,11 +31,11 @@ def _finding(check, *, scam_message):
         return (f"Block this website and avoid opening it. The model flagged {subject} for phishing. "
                 "Don’t enter passwords or payment details there.")
     if decision == "open":
-        finding = f"The model didn’t flag {subject} for phishing."
+        finding = (f"Based on its hostname, {subject} looks safe to open. "
+                   "Double-check the address before entering a password or payment details.")
         if scam_message:
             return f"{finding} That doesn’t make the message trustworthy."
-        return (f"{finding} It checked the hostname and can’t confirm the page is safe. "
-                "Double-check the address before signing in or entering payment details.")
+        return finding
     if decision == "warn":
         return f"The model returned a phishing warning for {subject}. Be careful and verify the address before opening it."
     return f"The phishing check for {subject} was inconclusive. Verify the address before opening it."

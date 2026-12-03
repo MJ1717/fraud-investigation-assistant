@@ -8,7 +8,8 @@ from tests.fixtures.chat import fixture_answer
     ("analyze_message", {"label": "scam"}, "This message looks like a scam.", "Don’t send money"),
     ("analyze_message", {"label": "legitimate"}, "didn’t flag this message", "verify the request"),
     ("analyze_url", {"decision": "block"}, "flagged shop.example for phishing", "Block this website"),
-    ("analyze_url", {"decision": "open"}, "didn’t flag shop.example", "can’t confirm the page is safe"),
+    ("analyze_url", {"decision": "open"}, "Based on its hostname, shop.example looks safe to open.",
+     "Double-check the address before entering a password or payment details."),
     ("analyze_url", {"decision": "warn"}, "phishing warning for shop.example", "verify the address"),
 ])
 def test_verdict_and_caution(tool, verdict, finding, advice):
