@@ -188,6 +188,28 @@ class InvestigationStore:
             run["messages"] = conn.execute(
                 "SELECT * FROM messages WHERE run_id = %s ORDER BY id", (run_id,),
             ).fetchall()
+            # Older lookup snapshots contain the hostname decision but omit the path.
+            # Resolve display labels in one read using the original saved findings.
+            phishing_matches = [
+                (report["arguments"]["hostname"], match)
+                for message in run["messages"] if message["role"] == "assistant"
+                for report in message["metadata"].get("response", {}).get("related_reports", [])
+                if report["tool"] == "find_related_phishing_reports"
+                for match in report["result"].get("matches", [])
+            ]
+            if phishing_matches:
+                ids = list({match["case_id"] for _, match in phishing_matches})
+                links = conn.execute("""
+                    SELECT investigation_id::text AS case_id, hostname, url,
+                           result #>> '{prediction,decision}' AS decision
+                    FROM case_phishing WHERE investigation_id = ANY(%s::uuid[])
+                    ORDER BY link_position
+                """, (ids,)).fetchall()
+                urls = {}
+                for link in links:
+                    urls.setdefault((link["case_id"], link["hostname"], link["decision"]), link["url"])
+                for hostname, match in phishing_matches:
+                    match["url"] = urls.get((match["case_id"], hostname, match["decision"]))
             return run
 
     def save_investigation(self, investigation_id, *, assessment,

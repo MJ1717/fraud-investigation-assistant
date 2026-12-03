@@ -35,6 +35,23 @@ EXAMPLES = (
     Example("gift-card-message", "You won the raffle. Send a gift card to collect your winnings.", check_message=True),
     Example("parcel-fee", "Pay a small delivery fee to release your parcel at https://parcel-notice.example/fee",
             check_message=True, url="https://parcel-notice.example/fee", decision="block"),
+    Example("rental-deposit", "Send a deposit before you can tour the apartment.", check_message=True),
+    Example("fake-job", "Buy a starter kit to secure your interview slot.", check_message=True),
+    Example("refund-code", "Read me the verification code so I can issue your refund.", check_message=True),
+    Example("payroll-notice", "https://payroll-update.example/notice",
+            url="https://payroll-update.example/notice", decision="warn"),
+    Example("payroll-signin", "https://payroll-update.example/sign-in",
+            url="https://payroll-update.example/sign-in", decision="block"),
+    Example("shared-document", "https://document-share.example/view",
+            url="https://document-share.example/view", decision="warn"),
+    Example("mailbox-unlock", "https://mailbox-reset.example/unlock",
+            url="https://mailbox-reset.example/unlock", decision="block"),
+    Example("toll-fee", "Pay your overdue toll today at https://toll-balance.example/pay",
+            check_message=True, url="https://toll-balance.example/pay", decision="block"),
+    Example("ticket-transfer", "Pay a transfer fee to receive your concert tickets at https://ticket-transfer.example/fee",
+            check_message=True, url="https://ticket-transfer.example/fee", decision="warn"),
+    Example("storage-renewal", "Your photos will be deleted today unless you renew at https://storage-renewal.example/billing",
+            check_message=True, url="https://storage-renewal.example/billing", decision="block"),
 )
 
 

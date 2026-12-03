@@ -1,42 +1,64 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import { api, ApiError, post, sendTurn, stages, type Submission } from "./chat-api";
-import { Cases, Finding, type Check } from "./cases";
-import { caseListUrl, caseUrl, chatUrl, currentPage, navigate, PageLink, recordRun } from "./navigation";
+import { Cases, type Check } from "./cases";
+import { caseListUrl, chatUrl, currentPage, navigate, PageLink, recordRun } from "./navigation";
+import { AssistantReply, type ReportSnapshot } from "./assistant-reply";
 import "./style.css";
 
-type Message = { role: "user" | "assistant"; content: string; client_request_id?: string; tool_results?: Check[]; case_id?: string | null };
-type Run = { run_id: string; preview: string };
-type ChatMode = "live" | "offline";
+type Message = { role: "user" | "assistant"; content: string; related_reports?: ReportSnapshot[]; client_request_id?: string; tool_results?: Check[]; case_id?: string | null };
+type Run = { run_id: string; preview: string; updated_at: string };
 type Auth = "checking" | "guest" | "signed-in";
-
-function Mark() { return <span className="mark" aria-hidden="true"><i /></span>; }
 
 function AssistantLabel() {
   return <div className="actor"><span className="aperture" aria-hidden="true">✳</span>Assistant</div>;
 }
 
-function CheckDetails({ checks, caseId }: { checks?: Check[]; caseId?: string | null }) {
-  if (!checks?.length) return null;
-  return <details className="evidence"><summary>View check details</summary>
-    {checks.map((check, i) => {
-      const result = check.result;
-      const prediction = result?.prediction;
-      const subject = prediction?.host || check.arguments?.url || "Message classifier";
-      return <div className="check" key={i}><b>{subject}</b>
-        <Finding result={result}/>
-      </div>;
-    })}{caseId && <PageLink href={caseUrl(caseId)}>View case</PageLink>}</details>;
+const activityDate = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
+
+function RunHistory({runs, current, disabled}: {runs: Run[]; current: string | null; disabled: boolean}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const heading = useId();
+  const [query, setQuery] = useState("");
+  const matches = runs.filter(run => run.preview.toLowerCase().includes(query.trim().toLowerCase()));
+  useEffect(() => {
+    const close = () => dialog.current?.close();
+    window.addEventListener("popstate", close);
+    return () => window.removeEventListener("popstate", close);
+  }, []);
+  return <>
+    <button className="history-trigger" disabled={disabled} aria-haspopup="dialog" onClick={() => {
+      dialog.current?.showModal();
+      search.current?.focus();
+    }}><span className="history-icon" aria-hidden="true"/>Run history</button>
+    <dialog ref={dialog} className="history-dialog" aria-labelledby={heading} onClose={() => setQuery("")}>
+      <div className="history-head"><h2 id={heading}>Run history</h2>
+        <button className="close-history" aria-label="Close run history" onClick={() => dialog.current?.close()}>×</button>
+      </div>
+      <input ref={search} className="history-search" type="text" role="searchbox" aria-label="Search shared runs"
+        placeholder="Search shared runs…" value={query} onChange={e => setQuery(e.target.value)}/>
+      <ul className="history-list">{matches.map(run => <li key={run.run_id}>
+        <button aria-current={current === run.run_id ? "true" : undefined} onClick={() => {
+          dialog.current?.close();
+          navigate(chatUrl(run.run_id));
+        }}>
+          <span>{run.preview}</span>
+          <small>{current === run.run_id && "Current · "}<time dateTime={run.updated_at}>{activityDate.format(new Date(run.updated_at))}</time></small>
+        </button>
+      </li>)}</ul>
+      {!matches.length && <p className="history-empty" role="status">{runs.length ? "No matching runs." : "No runs yet."}</p>}
+    </dialog>
+  </>;
 }
 
 function App() {
-  const [mode, setMode] = useState<ChatMode>("offline");
   const [auth, setAuth] = useState<Auth>("checking");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   useEffect(() => {
-    api("access").then(data => { setMode(data.chat_mode); setAuth("signed-in"); }).catch(e => {
+    api("access").then(() => setAuth("signed-in")).catch(e => {
       if (!(e instanceof ApiError && e.status === 401)) setError("Could not reach the workspace.");
       setAuth("guest");
     });
@@ -47,8 +69,7 @@ function App() {
     setSubmitting(true);
     setError("");
     try {
-      const data = await api("access", post({ passcode: password }));
-      setMode(data.chat_mode);
+      await api("access", post({ passcode: password }));
       setPassword("");
       setAuth("signed-in");
     } catch (e) {
@@ -58,9 +79,9 @@ function App() {
 
   const exit = useCallback(() => { setError(""); setAuth("guest"); }, []);
   return <main>
-    <header><div className="wordmark"><Mark />Team 5</div><span>Shared workspace</span></header>
+    <header><div className="wordmark">Team 5</div><span>Shared workspace</span></header>
     {auth === "checking" ? <p className="workspace" role="status">Checking access…</p> :
-      auth === "signed-in" ? <Workspace mode={mode} onExit={exit} /> :
+      auth === "signed-in" ? <Workspace onExit={exit} /> :
       <section className="workspace login"><span className="kicker">Shared workspace</span><h1>Investigation chat</h1>
         <p className="intro">Enter the team password to open the investigation chat.</p>
         <form className="panel" onSubmit={login}>
@@ -74,7 +95,7 @@ function App() {
   </main>;
 }
 
-function Workspace({ onExit, mode }: { onExit: () => void; mode: ChatMode }) {
+function Workspace({ onExit }: { onExit: () => void }) {
   const [page, setPage] = useState(currentPage);
   const [sending, setSending] = useState<string[]>([]);
   const [revision, setRevision] = useState(0);
@@ -94,15 +115,15 @@ function Workspace({ onExit, mode }: { onExit: () => void; mode: ChatMode }) {
       <PageLink href={chatUrl(page.runId)} aria-current={!page.cases ? "page" : undefined}>Chat</PageLink>
       <PageLink href={caseListUrl} aria-current={page.cases ? "page" : undefined}>Saved cases</PageLink>
     </nav>
-    {panels.map(key => <div key={key} hidden={page.cases || key !== page.chatKey}>
-      <Chat mode={mode} onExit={onExit} chatKey={key} inFlight={inFlight} onSaved={saved}/>
+    {panels.map(key => <div key={key} className="chat-page" hidden={page.cases || key !== page.chatKey}>
+      <Chat onExit={onExit} chatKey={key} inFlight={inFlight} onSaved={saved}/>
     </div>)}
     {page.cases && <Cases key={page.caseId ?? "list"} id={page.caseId} revision={page.caseId ? 0 : revision} onExit={onExit}/>}
   </>;
 }
 
-function Chat({onExit, mode, chatKey, inFlight, onSaved}: {
-  onExit: () => void; mode: ChatMode; chatKey: string; inFlight: (key: string, active: boolean) => void; onSaved: () => void;
+function Chat({onExit, chatKey, inFlight, onSaved}: {
+  onExit: () => void; chatKey: string; inFlight: (key: string, active: boolean) => void; onSaved: () => void;
 }) {
   const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState<string | null>(() => chatKey.startsWith("draft:") ? sessionStorage.getItem(chatKey) : chatKey);
@@ -116,7 +137,6 @@ function Chat({onExit, mode, chatKey, inFlight, onSaved}: {
   const [health, setHealth] = useState("Checking…");
   const requestId = useRef<string | null>(null);
   const log = useRef<HTMLDivElement>(null);
-  const composer = useRef<HTMLTextAreaElement>(null);
   const handleError = useCallback((e: unknown) => {
     if (e instanceof ApiError && e.status === 401) onExit();
     else setError(e instanceof Error ? e.message : "Could not reach the workspace.");
@@ -204,17 +224,19 @@ function Chat({onExit, mode, chatKey, inFlight, onSaved}: {
     catch (e) { handleError(e); }
   }
 
-  const opening = messages.find(m => m.role === "user")?.content || pending?.message;
-  const checks = messages.find(m => m.role === "assistant")?.tool_results;
-  const host = checks?.length === 1 ? checks[0].result?.prediction?.host : undefined;
-  const title = host ? host + " link check" : opening;
+  const firstReply = messages.find(m => m.role === "assistant");
+  const checks = firstReply?.tool_results ?? [];
+  const hasMessage = checks.some(check => check.tool === "analyze_message");
+  const hasLinks = checks.some(check => check.tool === "analyze_url");
+  const reports = firstReply?.related_reports ?? [];
+  const hosts = [...new Set([...checks.map(c => c.result?.prediction?.host), ...reports.map(r => r.arguments.hostname)].filter(Boolean))];
+  const started = Boolean(runId || pending || messages.length);
+  let title = started ? "Conversation" : "New conversation";
+  if (hasLinks) title = hasMessage ? "Message and link check" : "Phishing link check";
+  else if (hasMessage) title = "Message scam check";
+  else if (reports.length) title = "Saved report search";
   const showPendingUser = pending && !messages.some(m =>
     m.role === "user" && m.client_request_id === pending.client_request_id);
-  const samples = [
-    ["Check a link", "https://example.org"],
-    ["Check a message", "Is this a scam? “Claim your free prize”"],
-    ["Search reports", "Have we seen example.org before?"],
-  ];
   function edit(value: string) {
     setDraft(value);
     requestId.current = null;
@@ -224,30 +246,21 @@ function Chat({onExit, mode, chatKey, inFlight, onSaved}: {
   }
 
   return <section className="workspace chat">
-    <div className="tools">
-      <span className="kicker">Investigation chat</span>
-      <div className="actions">
-        <label className="sr-only" htmlFor="runs">Shared runs</label>
-        <select id="runs" value={runId ?? ""} disabled={busy} onChange={e => navigate(chatUrl(e.target.value || null), !e.target.value)}>
-          <option value="">Shared runs</option>
-          {runs.map(run => <option key={run.run_id} value={run.run_id}>{run.preview}</option>)}
-        </select>
-        <button className="secondary" disabled={busy} onClick={() => navigate(chatUrl(null), true)}>＋ New run</button>
+    <div className="chat-toolbar">
+      <div className="chat-heading"><h1 className="run-title">{title}</h1>
+        {!!hosts.length && <p>{hosts.join(" · ")}</p>}
+      </div>
+      <div className="chat-actions">
+      <RunHistory runs={runs} current={runId} disabled={busy}/>
+      <button className="secondary" disabled={busy} onClick={() => navigate(chatUrl(null), true)}><span aria-hidden="true">＋ </span>New run</button>
       </div>
     </div>
-    <h1 className="run-title">{title ? (title.length > 78 ? title.slice(0, 75) + "…" : title) : "What would you like to check?"}</h1>
     <section className="conversation" aria-label="Chat">
       <div className="transcript" ref={log} role="log" aria-label="Run messages">
-        {!messages.length && !pending && (busy ? <p className="empty">Loading run…</p> :
-          <div className="welcome"><p>Check a link for phishing, a message for scams, or search earlier reports.</p>
-            <div className="samples">{samples.map(([label, value]) =>
-              <button key={label} className="secondary" onClick={() => { edit(value); composer.current?.focus(); }}>{label}</button>)}</div>
-          </div>)}
+        {!messages.length && !pending && busy && <p className="empty">Loading run…</p>}
         {messages.map((m, i) => <div className={"turn " + m.role} key={i}>
           {m.role === "assistant" ? <AssistantLabel /> : <span className="sr-only">You</span>}
-          <p>{m.role === "assistant" ? m.content.split(/^(Current finding|Earlier reports)(?=\n)/m).map((part, n) =>
-            n % 2 ? <strong key={n}>{part}</strong> : part) : m.content}</p>
-          {m.role === "assistant" && <CheckDetails checks={m.tool_results} caseId={m.case_id} />}
+          {m.role === "assistant" ? <AssistantReply content={m.content} reports={m.related_reports} checks={m.tool_results} caseId={m.case_id}/> : <p>{m.content}</p>}
         </div>)}
         {showPendingUser && <div className="user optimistic"><span className="sr-only">You</span><p>{pending.message}</p></div>}
         {pending && <div className="pending"><AssistantLabel /><div role="status" className="activity">
@@ -255,15 +268,15 @@ function Chat({onExit, mode, chatKey, inFlight, onSaved}: {
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       <form onSubmit={send}><label className="sr-only" htmlFor="message">Message</label>
-        <div className="compose"><textarea id="message" rows={2} ref={composer} value={pending ? "" : draft}
+        <div className="compose"><textarea id="message" rows={2} value={pending ? "" : draft}
           readOnly={busy} maxLength={10000} onChange={e => edit(e.target.value)}
           onKeyDown={e => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault(); e.currentTarget.form?.requestSubmit();
-          } }} placeholder={title ? "Ask a follow-up…" : "Paste a message or link…"} />
+          } }} placeholder={started ? "Ask a follow-up…" : "Paste a message or link…"} />
           <button className="send" aria-label="Send" disabled={!draft.trim() || busy || !ready}>↑</button></div>
       </form>
     </section>
-    <footer><span>{mode === "live" ? "Live mode · GPT-6 Luna" : "Offline fixture mode"}</span>
+    <footer><span>Live mode · GPT-6 Luna</span>
       <details className="settings"><summary>Workspace settings</summary>
         <div><span>PostgreSQL · {health}</span><button className="secondary" onClick={checkHealth}>Check again</button>
         <button className="secondary" disabled={busy} onClick={logout}>Sign out</button></div></details></footer>

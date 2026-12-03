@@ -6,7 +6,7 @@ export type Check = {
   tool: string;
   arguments?: { url?: string };
   result: { status: string; message?: string; reason_code?: string; model_version?: string; prediction?: {
-    host?: string; label?: string; decision?: string; score?: number; reasons?: string[]
+    host?: string; label?: string; decision?: string; score?: number; time_ms?: number; reasons?: string[]
   } };
 };
 type Summary = {case_id: string; preview: string; created_at: string; assessment: string; source_type: "demo" | "user"};
@@ -23,10 +23,23 @@ function CaseMeta({item}: {item: Summary}) {
     {item.source_type === "demo" && <span>Demo example</span>}</span>;
 }
 
-export function Finding({result}: {result: Check["result"]}) {
+export function Finding({result, title, phishing = false}: {
+  result: Check["result"]; title?: string; phishing?: boolean;
+}) {
   const p = result.prediction;
-  return <><b>{p?.decision || p?.label || result.message || pretty(result.reason_code || result.status)}</b>
-    {typeof p?.score === "number" && <span>Model score · {p.score > 0 && p.score < 0.0001 ? p.score.toPrecision(3) : p.score.toFixed(4)}</span>}
+  const verdict = p?.decision || p?.label;
+  const status = verdict || pretty(result.status);
+  const error = result.message || (result.reason_code && pretty(result.reason_code));
+  const elapsed = p?.time_ms;
+  return <>
+    {title ? <div className="check-heading"><strong>{title}</strong><span className="check-verdict">{status}</span></div>
+      : <b>{verdict || error || status}</b>}
+    {title && error && <span>{error}</span>}
+    <div className="check-metrics">
+      {typeof p?.score === "number" && <span>Model score · {p.score > 0 && p.score < 0.0001 ? p.score.toPrecision(3) : p.score.toFixed(4)}</span>}
+      {phishing && <span>Phishing model time · {typeof elapsed === "number" && Number.isFinite(elapsed) && elapsed >= 0
+        ? elapsed.toFixed(2) + " ms" : "Unavailable"}</span>}
+    </div>
     {p?.reasons?.map((reason, i) => <span key={i}>{reason}</span>)}
     {result.model_version && <small>Model version · {result.model_version}</small>}
   </>;

@@ -13,7 +13,7 @@ import httpx
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from apps.api.chat_answers import answer_turn
-from apps.api.chat_mode import LiveChatError, LiveChatTimeout, chat_mode
+from apps.api.chat_mode import LiveChatError, LiveChatTimeout
 from apps.api.request_router import RouteTurn
 
 MODEL = "gpt-6-luna"
@@ -145,7 +145,5 @@ class LiveAgent:
 
 
 def chat_dependencies(deadline):
-    if chat_mode() == "offline":
-        return {}
     agent = LiveAgent(deadline)
     return {"predictor": agent.route, "answer": partial(answer_turn, select=agent.select)}

@@ -13,7 +13,7 @@ class AnalysisToolsTest(unittest.TestCase):
     def test_preserves_course_decisions(self):
         for decision in ("open", "warn", "block"):
             with self.subTest(decision=decision):
-                result = dict(host="example.com", score=0.4, decision=decision, reasons=[])
+                result = dict(host="example.com", score=0.4, decision=decision, reasons=[], time_ms=0.12345)
                 with patch("src.predict.predict", return_value=result) as predictor:
                     with patch.dict(os.environ, MODEL_VERSION="test-fixture"):
                         response = analyze_url(URL)

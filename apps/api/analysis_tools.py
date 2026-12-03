@@ -1,6 +1,7 @@
 """Analysis tools for the investigation agent."""
 
 import logging
+import math
 import os
 from urllib.parse import urlsplit
 
@@ -55,6 +56,9 @@ def analyze_url(url: str) -> dict:
         "host": host, "score": float(result["score"]),
         "decision": result["decision"], "reasons": result["reasons"],
     }}
+    elapsed = result.get("time_ms")
+    if type(elapsed) in (float, int) and elapsed >= 0 and math.isfinite(elapsed):
+        response["prediction"]["time_ms"] = elapsed
     if version := os.getenv("MODEL_VERSION"):
         response["model_version"] = version
     return response

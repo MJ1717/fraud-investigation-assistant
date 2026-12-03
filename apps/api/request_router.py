@@ -62,6 +62,7 @@ class Proposal(BaseModel):
     previous_reference: str | None = None
     resume_route: Action | None = None
     answers_question: bool = False
+    choice_number: int | None = Field(default=None, description="One-based position in the displayed pending choices.")
 
 
 class RouteTurn(dspy.Signature):
@@ -100,7 +101,14 @@ class RouteTurn(dspy.Signature):
     For other missing or ambiguous evidence choose the clarify route,
     set resume_route to analyze or history and keep the intended checks. Copy a referring phrase if present.
     When answering a pending question, set answers_question and use its action and intended checks.
-    Supply newly provided evidence. An independent new request supersedes the pending question.
+    If pending_question.choices are present, interpret the reply using their displayed order. A clear
+    selection by name, description or position uses the pending action as route, its checks, answers_question=true,
+    and choice_number starting at 1. For example "the latter, please" selects 2 from a pair. Leave evidence
+    and previous_reference empty on a selection. If the reply refers to the choices but cannot identify one
+    (e.g. "that one" or "the third" of two), use clarify with the pending action, checks, answers_question=true
+    and choice_number=null. Never guess. If there are no choices, supply newly provided evidence as usual.
+    An independent new request supersedes the pending question: route it normally with answers_question=false
+    and choice_number=null.
     Greetings, educational questions and other unsupported requests use out_of_scope with empty checks
     and targets. Never supply predictions, case IDs, tool calls or a save action.
     """
@@ -235,6 +243,8 @@ def _resolve(proposal: Proposal, text: str, active: dict,
         raise RoutingError("invalid_target_selection")
     if route != "clarify" and proposal.resume_route is not None:
         raise RoutingError("unexpected_resume_route")
+    if proposal.choice_number is not None and not (proposal.answers_question and pending and pending.choices):
+        raise RoutingError("unexpected_choice_number")
     if proposal.answers_question:
         if pending is None or pending.resume_route is None:
             raise RoutingError("no_pending_question")
@@ -243,6 +253,11 @@ def _resolve(proposal: Proposal, text: str, active: dict,
             raise RoutingError("changed_pending_action")
         if pending.pending_checks and set(pending.pending_checks) != set(checks):
             raise RoutingError("changed_pending_checks")
+        if pending.choices:
+            number = proposal.choice_number
+            if route == "clarify" or number is None or not 1 <= number <= len(pending.choices):
+                return pending
+            return _resume_choice(pending, pending.choices[number - 1])
     else:
         pending = None
     # A grounded hostname reference identifies the check even if Luna omitted it.
@@ -329,19 +344,8 @@ def _resolve(proposal: Proposal, text: str, active: dict,
     return RouteDecision(route, tuple(checks), message, urls=tuple(targets))
 
 
-def _answer_choice(text: str, pending: Clarification) -> RouteDecision | Clarification | None:
-    """Resolve a direct answer against the displayed choices in their original order."""
-    if not pending.choices:
-        return None
-    answer = text.strip()
-    if answer in pending.choices:
-        target = answer
-    else:
-        ordinal = answer.casefold().rstrip(".!?").removeprefix("the ").removesuffix(" one")
-        index = {"first": 0, "second": 1, "1": 0, "2": 1}.get(ordinal)
-        if index is None or index >= len(pending.choices):
-            return None
-        target = pending.choices[index]
+def _resume_choice(pending: Clarification, target: str) -> RouteDecision | Clarification:
+    """Resume the stored action with one of the originally displayed targets."""
     if "spam" in pending.pending_checks and pending.known_message is None:
         question = _question(list(pending.pending_checks), pending.resume_route, missing="spam", targets=[target])
         return replace(question, run_id=pending.run_id)
@@ -369,9 +373,6 @@ def route_request(user_text: str, run_context: RunContext | None = None, *,
     if pending is not None and pending.resume_route is not None:
         context = dict(question=pending.question, resume_route=pending.resume_route, checks=pending.pending_checks,
                        choices=pending.choices, known_message=pending.known_message, known_targets=pending.known_targets)
-        selected = _answer_choice(user_text, pending)
-        if selected is not None:
-            return selected
     try:
         predict = dspy.Predict(RouteTurn) if predictor is None else predictor
         prediction = predict(user_text=user_text, active_evidence=active, pending_question=context)

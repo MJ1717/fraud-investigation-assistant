@@ -21,12 +21,13 @@ from fastapi.staticfiles import StaticFiles
 from apps.api import live_chat
 from apps.api.analysis_tools import analyze_message, analyze_url
 from apps.api.chat import run_chat
-from apps.api.chat_answers import fixture_router
+from tests.fixtures.chat import fixture_router
 from apps.api.main import app, get_store
 from apps.api.request_router import Evidence, RoutingError, RunContext, route_request
 from apps.api.route_executor import execute_route
 from apps.api.review_tools import ReviewTools
 from src.data import extract_hostname
+from tests.fixtures.predictions import same_classifier_result
 from tests.test_investigation_storage import SPAM, StorageTests
 from tests.test_request_router import RUN, URL, SECOND, labeled_turns
 
@@ -131,7 +132,11 @@ def browser(store, scripted):
     store.save_investigation(row["investigation_id"], assessment="uncertain", link_results=[(url, historical)], source_type="demo")
     if scripted is not None:
         scripted.extend({"proposal": fixture_router(user_text=text, active_evidence={}, pending_question={}).proposal}
-                        for text in ("https://example.com https://example.org", "Have we seen that host before?",
+                        for text in ("https://example.com https://example.org", "Have we seen that host before?"))
+        scripted.append({"proposal": {"route": "history", "checks": ["phishing"], "answers_question": True,
+                                      "choice_number": 2}})
+        scripted.extend({"proposal": fixture_router(user_text=text, active_evidence={}, pending_question={}).proposal}
+                        for text in ("https://example.org/login", "https://example.org/login https://example.org/reset",
                                      *samples))
     app.dependency_overrides[get_store] = lambda: store
     app.mount("/", StaticFiles(directory="apps/web/dist", html=True))
@@ -150,17 +155,16 @@ def browser(store, scripted):
                                              env={k: v for k, v in os.environ.items() if k != "OPENAI_API_KEY"})
             print(result, flush=True)
             snapshot = json.loads(result)
-            for check in snapshot["current"]:
-                assert check["result"] == analyze_url(check["arguments"]["url"])
+            for check in [*snapshot["current"], snapshot["link"]]:
+                assert same_classifier_result(check["result"], analyze_url(check["arguments"]["url"]))
             for check in snapshot["messages"]:
                 assert check["result"] == analyze_message(check["arguments"]["text"])
-            assert snapshot["link"]["result"] == analyze_url(snapshot["link"]["arguments"]["url"])
             matches = ReviewTools(store).find_related_spam_reports(samples[-1])["matches"]
             assert any(m["case_id"] == snapshot["case_id"] and m["spam_label"] == "scam" for m in matches)
             with store.connect() as conn:
                 count = conn.execute("""SELECT count(*) AS n FROM investigations i JOIN messages m
                     ON m.id=i.source_message_id WHERE m.run_id=%s""", (snapshot["run"],)).fetchone()["n"]
-                assert count == 4  # initial links, two message checks, and the mixed turn
+                assert count == 6  # three URL turns, two message checks, and the mixed turn
         finally:
             server.should_exit = True
             thread.join(10)
@@ -174,7 +178,7 @@ def main():
     if not args.simulate and not os.getenv("OPENAI_API_KEY", "").strip():
         parser.exit(2, "Live verification pending. Set OPENAI_API_KEY in the project .env.\n")
     with ExitStack() as stack:
-        stack.enter_context(patch.dict(os.environ, CHAT_MODE="live", DEMO_PASSCODE=secrets.token_urlsafe(),
+        stack.enter_context(patch.dict(os.environ, DEMO_PASSCODE=secrets.token_urlsafe(),
                                       SESSION_SECRET=secrets.token_urlsafe()))
         scripted = None
         if args.simulate:

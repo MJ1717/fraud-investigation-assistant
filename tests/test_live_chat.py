@@ -79,11 +79,14 @@ def test_budget_survives_restart_and_concurrent_reservations(agent):
     agent.post.assert_not_called()
 
 
-def test_mode_is_explicit(monkeypatch):
-    monkeypatch.delenv("CHAT_MODE", raising=False)
-    assert chat_dependencies(0) == {}
-    monkeypatch.setenv("CHAT_MODE", "live")
-    assert set(chat_dependencies(0)) == {"predictor", "answer"}
-    monkeypatch.setenv("CHAT_MODE", "typo")
-    with pytest.raises(LiveChatError, match="CHAT_MODE"):
-        chat_dependencies(0)
+@pytest.mark.parametrize("old_setting", [None, "offline", "live"])
+def test_website_always_uses_live_agent(monkeypatch, old_setting):
+    if old_setting is None:
+        monkeypatch.delenv("CHAT_MODE", raising=False)
+    else:
+        monkeypatch.setenv("CHAT_MODE", old_setting)
+    deps = chat_dependencies(0)
+    agent = deps["predictor"].__self__
+    assert isinstance(agent, LiveAgent)
+    assert deps["predictor"] == agent.route
+    assert deps["answer"].keywords["select"] == agent.select

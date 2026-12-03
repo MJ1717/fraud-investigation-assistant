@@ -8,7 +8,6 @@ from fastapi.encoders import jsonable_encoder
 from psycopg.types.json import Jsonb
 
 from apps.api.chat_mode import LiveChatError
-from apps.api.chat_answers import answer_turn, fixture_router
 from apps.api.request_router import Clarification, Evidence, RouteDecision, RunContext, route_request
 from apps.api.route_executor import execute_route
 
@@ -61,8 +60,8 @@ def public_message(row):
     return public
 
 
-def run_chat(store, run_id, message, request_id, *, deadline, admit, predictor=fixture_router,
-             execute=execute_route, answer=answer_turn, on_status=lambda stage: None):
+def run_chat(store, run_id, message, request_id, *, deadline, admit, predictor, answer,
+             execute=execute_route, on_status=lambda stage: None):
     tool_count = 0
 
     def check_time():

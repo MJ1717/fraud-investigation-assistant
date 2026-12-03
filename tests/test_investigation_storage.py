@@ -22,6 +22,7 @@ from psycopg.conninfo import make_conninfo
 from apps.api.db.storage import InvestigationStore, migrate
 from apps.api.request_router import Clarification, RouteDecision, RunContext, route_request
 from apps.api.route_executor import execute_route
+from tests.fixtures.chat import fixture_answer, fixture_dependencies, fixture_router
 
 URLS = ("https://www.Example.invalid/login", "https://example.invalid/reset")
 SPAM = {"status": "ok", "model_version": "spam-fixture", "prediction": {"label": "spam"}}
@@ -67,7 +68,7 @@ class StorageTests(unittest.TestCase):
             raise RuntimeError(f"{process.stderr}\n{log}")
 
     def setUp(self):
-        self.enterContext(patch.dict("os.environ", CHAT_MODE="offline", OPENAI_API_KEY=""))
+        self.enterContext(patch.dict("os.environ", OPENAI_API_KEY=""))
         self.run = self.store.create_run()
 
     def message(self, text, **targets):
@@ -209,6 +210,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual([r["run_id"] for r in fresh.list_runs()], [new_id])
         self.assertEqual([m["text"] for m in fresh.read_run(new_id)["messages"]], ["Shared hello", "Setup reply"])
 
+    @patch("apps.api.main.chat_dependencies", fixture_dependencies)
     def test_authenticated_shared_workspace(self):
         from unittest.mock import patch
         from fastapi.testclient import TestClient
@@ -290,6 +292,7 @@ class StorageTests(unittest.TestCase):
         messages = store.read_run(mixed["run_id"])["messages"]
         self.assertEqual(messages[-1]["metadata"]["response"]["case_id"], mixed_id)
 
+    @patch("apps.api.main.chat_dependencies", fixture_dependencies)
     def test_saved_case_routes(self):
         from unittest.mock import patch
         from fastapi.testclient import TestClient
@@ -686,7 +689,7 @@ class StorageTests(unittest.TestCase):
         first = execute_route(decision, **args, client_request_id="first", phishing_predictor=lambda _: warn)
         pending = Clarification("Which hostname?", "history", ("phishing",), ("other.invalid", host),
                                 run_id=self.run)
-        resumed = route_request("the second one", RunContext(self.run, pending=pending))
+        resumed = route_request("the second one", RunContext(self.run, pending=pending), predictor=fixture_router)
         history = execute_route(resumed, **args, client_request_id="resumed")
         self.assertEqual(history["related_reports"][0]["result"], {"status": "ok", "hostname": host, "matches": []})
         self.assertEqual(self.store.read_case(first["case_id"])["related_reports"], first["related_reports"])
@@ -738,7 +741,6 @@ class StorageTests(unittest.TestCase):
         import time
         from functools import partial
         from apps.api.chat import ChatUnavailable, run_chat
-        from apps.api.chat_answers import answer_turn, fixture_router
 
         predictor = Mock(side_effect=fixture_router)
         classifier = Mock(return_value=SPAM)
@@ -756,7 +758,7 @@ class StorageTests(unittest.TestCase):
                                (args["request_id"],)).fetchone()
             self.assertIsNotNone(row["saved_at"])
             self.assertEqual((row["spam_text"], row["text"]), (body, original))
-        recovered = Mock(wraps=answer_turn)
+        recovered = Mock(wraps=fixture_answer)
         barrier = Barrier(2)
         def retry(_):
             barrier.wait(timeout=10)
@@ -770,7 +772,7 @@ class StorageTests(unittest.TestCase):
         classifier.assert_called_once_with(body)
         recovered.assert_called_once()
         with self.assertRaisesRegex(ValueError, "request_conflict"):
-            run_chat(**dict(args, message=original.strip("”")))
+            run_chat(**dict(args, message=original.strip("”")), answer=fixture_answer)
 
     def test_offline_spam_relevance_and_lookup_errors(self):
         from apps.api.chat_answers import answer_turn
@@ -782,7 +784,7 @@ class StorageTests(unittest.TestCase):
 
         def lookup():
             return run_chat(self.store, self.run, f'Have we seen a message like “{query}” before?',
-                            str(uuid4()), deadline=time.monotonic()+90, admit=lambda: None)
+                            str(uuid4()), deadline=time.monotonic()+90, admit=lambda: None, predictor=fixture_router, answer=fixture_answer)
 
         # Seed prior reports in a different run so the current investigation exclusion is exercised normally.
         prior = self.store.create_run()
@@ -806,10 +808,11 @@ class StorageTests(unittest.TestCase):
             self.assertIn("lookup unavailable", lookup()["reply"])
         with patch("src.predict.predict_scam", side_effect=FileNotFoundError):
             unavailable = run_chat(self.store, self.run, 'Is this spam? “Hello class”', str(uuid4()),
-                                   deadline=time.monotonic()+90, admit=lambda: None)
+                                   deadline=time.monotonic()+90, admit=lambda: None, predictor=fixture_router, answer=fixture_answer)
         self.assertIn("Message scoring is unavailable", unavailable["reply"])
         self.assertIn("Earlier reports", unavailable["reply"])
 
+    @patch("apps.api.main.chat_dependencies", fixture_dependencies)
     def test_chat_restores_clarification_and_real_phishing_results(self):
         from fastapi.testclient import TestClient
         from apps.api.main import app, get_store
@@ -866,7 +869,7 @@ class StorageTests(unittest.TestCase):
         directory = self.enterContext(tempfile.TemporaryDirectory())
         self.enterContext(patch("apps.api.live_chat.LEDGER", Path(directory) / "usage"))
         post = self.enterContext(patch("apps.api.live_chat.httpx.post"))
-        self.enterContext(patch.dict("os.environ", CHAT_MODE="live", OPENAI_API_KEY="",
+        self.enterContext(patch.dict("os.environ", OPENAI_API_KEY="",
                                      DEMO_PASSCODE="pass", SESSION_SECRET="test-secret"))
         client = self.enterContext(TestClient(app, base_url="https://team.test"))
         self.assertEqual(client.post("/api/access", json={"passcode": "pass"}).json()["chat_mode"], "live")
@@ -896,6 +899,7 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(post.call_count, 4)
         self.assertEqual(len(client.get("/api/runs/" + final["run_id"]).json()["messages"]), 2)
 
+    @patch("apps.api.main.chat_dependencies", fixture_dependencies)
     def test_chat_limits_and_deadline(self):
         import time
         from fastapi.testclient import TestClient
@@ -909,7 +913,7 @@ class StorageTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ChatUnavailable, "tool limit"):
             run_chat(self.store, self.run, "Hello", "tool-budget", deadline=time.monotonic()+90,
-                     admit=lambda: None, execute=too_many)
+                     admit=lambda: None, execute=too_many, predictor=fixture_router, answer=fixture_answer)
         app.dependency_overrides[get_store] = lambda: self.store
         self.addCleanup(app.dependency_overrides.pop, get_store)
         with patch.dict("os.environ", DEMO_PASSCODE="test", SESSION_SECRET="test-key"), TestClient(app, base_url="https://team.test") as client:

@@ -20,11 +20,13 @@ from rapidfuzz.distance import Levenshtein
 
 from apps.api import main, live_chat
 from apps.api.analysis_tools import analyze_message, analyze_url
-from apps.api.chat_answers import answer_turn, fixture_router
+from apps.api.chat_answers import answer_turn
+from tests.fixtures.chat import fixture_router
 from apps.api.db.seed_demo import EXAMPLES, VERSION, seed
 from apps.api.db.storage import InvestigationStore, migrate, normalize_text
 from apps.api.request_router import CAPABILITIES
 from src.data import extract_hostname
+from tests.fixtures.predictions import same_classifier_result
 from tests.test_investigation_storage import StorageTests
 
 OUT = Path("reports/evaluation")
@@ -32,7 +34,7 @@ TRIAL = ContextVar("trial")
 SEEDS = {e.key: str(uuid5(NAMESPACE_URL, f"urn:team5:{VERSION}:{e.key}:case")) for e in EXAMPLES}
 MESSAGE = lru_cache(None)(analyze_message)
 LINK = lru_cache(None)(analyze_url)
-UUID_PATTERN = re.compile(r'\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b')
+REPORT_ENTRY_ID = re.compile(r'^([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(?=[ \t]+\([^()\n]+\))', re.MULTILINE | re.IGNORECASE)
 
 
 def dependencies(deadline):
@@ -79,6 +81,9 @@ def expect(turn):
 def grade(turn, data, proposals, deltas):
     scans, searches, cites = expect(turn)
     route, reply = turn["route"], data.get("reply", "")
+    # History-only replies start with the heading; analysis replies put it after the findings.
+    current, _, history = ("\n" + reply).partition("\nEarlier reports\n")
+    history = history.partition("\nPhishing model time\n")[0]
     actual_scans = [(c["tool"], c["arguments"], c["result"]) for c in data.get("tool_results", [])]
     reports = data.get("related_reports", [])
     tool_ok = (data.get("route") == route and [c[:2] for c in actual_scans] == [c[:2] for c in scans]
@@ -86,7 +91,10 @@ def grade(turn, data, proposals, deltas):
     errors = []
     if not tool_ok:
         errors.append("route or tool targets")
-    if actual_scans != scans:
+    if len(actual_scans) != len(scans) or any(
+        actual[:2] != expected[:2] or not same_classifier_result(actual[2], expected[2])
+        for actual, expected in zip(actual_scans, scans)
+    ):
         errors.append("classifier findings")
     if any(r.get("status") != "ok" for _, _, r in scans):
         errors.append("reference classifier unavailable")
@@ -98,21 +106,20 @@ def grade(turn, data, proposals, deltas):
             if any(m["source_type"] != "demo" for m in matches):
                 errors.append("source attribution")
             for m in matches:
-                if m["case_id"] in cites and m["case_id"]+" (demo)" not in reply:
+                if m["case_id"] in cites and m["case_id"]+" (demo)" not in history:
                     errors.append("missing citation or demo label")
                 if name == "find_related_phishing_reports" and m["case_id"] in ids:
                     decision = next(e.decision for e in EXAMPLES if SEEDS[e.key] == m["case_id"])
-                    if m.get("decision") != decision or f"{m['case_id']} (demo) — {decision}" not in reply:
+                    if m.get("decision") != decision or f"{m['case_id']} (demo) — {decision}" not in history:
                         errors.append("historical decision")
                 if name == "find_related_spam_reports" and turn["body"] == "claims yours free prize" and round(100*m["similarity"], 1) != 91.3:
                     errors.append("typo score")
-            if not ids and "No matching saved reports." not in reply:
+            if not ids and "No matching saved reports." not in history:
                 errors.append("empty lookup")
-            if name == "find_related_spam_reports" and ids and not turn["spam_cites"] and "no clearly related" not in reply:
+            if name == "find_related_spam_reports" and ids and not turn["spam_cites"] and "no clearly related" not in history:
                 errors.append("irrelevant candidates")
-    if set(UUID_PATTERN.findall(reply)) != cites:
+    if set(REPORT_ENTRY_ID.findall(history)) != cites:
         errors.append("cited case IDs")
-    current = reply.partition("Earlier reports")[0]
     for _, _, result in scans:
         if result.get("status") != "ok":
             continue
@@ -213,7 +220,7 @@ def main_eval():
     if not os.getenv("OPENAI_API_KEY"):
         raise SystemExit("Configure the project API key first")
     # Exclusive output creation prevents accidentally replacing first-attempt measurements.
-    with args.output.open("x") as log, patch.dict(os.environ, CHAT_MODE="live", DEMO_PASSCODE=secrets.token_urlsafe(),
+    with args.output.open("x") as log, patch.dict(os.environ, DEMO_PASSCODE=secrets.token_urlsafe(),
                                                   SESSION_SECRET=secrets.token_urlsafe()):
         StorageTests.setUpClass()
         try:

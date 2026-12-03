@@ -96,7 +96,8 @@ class RequestRouterTest(unittest.TestCase):
                 self.assertEqual(one, RouteDecision("history", ("phishing",), hostnames=("example.com",)))
                 two = classify(text, proposal, RunContext(RUN, Evidence(RUN, urls=(URL, "https://other.example/"))))
                 self.assertEqual(two.choices, ("example.com", "other.example"))
-                selected = route_request("the second one", RunContext(RUN, pending=two))
+                selected = classify("the second one", fixture("history", "phishing", answers_question=True,
+                                                             choice_number=2), RunContext(RUN, pending=two))
                 self.assertEqual(selected, RouteDecision("history", ("phishing",), hostnames=("other.example",)))
 
     def test_empty_check_repair_requires_a_grounded_host_reference_in_the_request(self):
@@ -146,11 +147,26 @@ class RequestRouterTest(unittest.TestCase):
                 pending = route_request("What about that link?", ctx)
                 self.assertEqual(pending.route, "clarify")
                 self.assertEqual(pending.choices, choices)
-                resumed = route_request("The second one.", RunContext(RUN, pending=pending))
-                self.assertEqual(resumed.route, action)
-                self.assertEqual(resumed.urls or resumed.hostnames, (choices[1],))
-                named = route_request(choices[1], RunContext(RUN, pending=pending))
-                self.assertEqual(named, resumed)
+                for reply in ("The second one, please.", choices[1]):
+                    predictor = Mock(return_value=SimpleNamespace(proposal=fixture(
+                        action, "phishing", answers_question=True, choice_number=2)))
+                    resumed = route_request(reply, RunContext(RUN, pending=pending), predictor=predictor)
+                    predictor.assert_called_once()
+                    self.assertEqual(predictor.call_args.kwargs["pending_question"]["choices"], choices)
+                    self.assertEqual(resumed.route, action)
+                    self.assertEqual(resumed.urls or resumed.hostnames, (choices[1],))
+
+    def test_choice_requires_valid_position_in_this_runs_pending_question(self):
+        pending = Clarification("Which host?", "history", ("phishing",), ("z.example", "a.example"), run_id=RUN)
+        for number in (None, 0, -1, 3):
+            proposal = fixture("history", "phishing", answers_question=True, choice_number=number,
+                               phishing_targets=["invented.example"])
+            self.assertEqual(classify("that one", proposal, RunContext(RUN, pending=pending)), pending)
+        selection = fixture("history", "phishing", answers_question=True, choice_number=1,
+                            phishing_targets=["invented.example"])
+        self.assertEqual(classify("the former", selection, RunContext(RUN, pending=pending)).hostnames, ("z.example",))
+        with self.assertRaises(RoutingError):
+            classify("the former", selection, RunContext(OTHER_RUN, pending=pending))
 
     def test_newly_supplied_evidence_resumes_mixed_request(self):
         ctx = RunContext(RUN)

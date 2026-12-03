@@ -11,7 +11,6 @@ import time
 from fastapi import APIRouter, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from apps.api.chat_mode import chat_mode
 
 router = APIRouter()
 COOKIE = "workspace_access"
@@ -51,7 +50,7 @@ def require_login(request: Request):
 @router.get("/api/access")
 def status(request: Request):
     require_login(request)
-    return {"authenticated": True, "chat_mode": chat_mode()}
+    return {"authenticated": True, "chat_mode": "live"}
 
 
 @router.post("/api/access")
@@ -77,7 +76,7 @@ def login(body: Login, request: Request, response: Response):
     local_http = request.url.scheme == "http" and request.url.hostname in ("localhost", "127.0.0.1", "::1")
     response.set_cookie(COOKIE, f"{payload}.{signature(payload)}", max_age=LIFETIME,
                         httponly=True, samesite="lax", secure=not local_http)
-    return {"authenticated": True, "chat_mode": chat_mode()}
+    return {"authenticated": True, "chat_mode": "live"}
 
 
 @router.delete("/api/access")
