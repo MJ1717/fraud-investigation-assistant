@@ -63,6 +63,7 @@ Speed: scoring one link with `predict()` takes 0.61 ms at the median and
 
 How to run `app.py`, with the public link if it's live, and what a user can
 try.
+Link: https://fraud-investigation-assistant.onrender.com/
 
 ## 5. README
 
