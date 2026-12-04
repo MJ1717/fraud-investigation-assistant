@@ -66,7 +66,7 @@ select { max-width: 10rem; text-overflow: ellipsis; }
 .transcript:empty { padding: 0; }
 .transcript { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #555 transparent; padding: 16px 4px 8px; }
 .empty, .intro { color: #bcbcbc; }
-.turn + .turn, .optimistic, .pending { margin-top: 20px; }
+.turn + .turn, .turn + .optimistic, .pending { margin-top: 20px; }
 .user { background: var(--bubble); width: fit-content; max-width: 90%; margin-left: auto; padding: 10px 15px; border-radius: 15px 15px 3px 15px; }
 .turn p, .optimistic p { white-space: pre-wrap; overflow-wrap: anywhere; }
 .actor { gap: 7px; font-size: .8rem; font-weight: 650; }
@@ -88,6 +88,12 @@ summary { width: fit-content; }
 .signal i:nth-child(2) { height: 12px; background: #eee; animation-delay: .12s; }
 .signal i:nth-child(3) { height: 8px; animation-delay: .24s; }
 @media (prefers-reduced-motion: no-preference) {
+  .optimistic { animation: message-arrival 160ms cubic-bezier(.2, 0, .38, .9); }
+  .pending { animation: status-arrival 140ms ease-out; }
+  .assistant[data-arriving] { animation: reply-arrival 220ms cubic-bezier(.2, 0, .38, .9); }
+  @keyframes message-arrival { from { opacity: .25; transform: translateY(6px); } }
+  @keyframes status-arrival { from { opacity: .25; } }
+  @keyframes reply-arrival { from { opacity: .25; transform: translateY(4px); } }
   .signal i { animation: breathe 1.2s ease-in-out infinite alternate; }
   @keyframes breathe { to { transform: scaleY(.55); opacity: .5; } }
 }

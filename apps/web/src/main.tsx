@@ -128,6 +128,7 @@ function Chat({onExit, chatKey, inFlight, onSaved}: {
   const [runs, setRuns] = useState<Run[]>([]);
   const [runId, setRunId] = useState<string | null>(() => chatKey.startsWith("draft:") ? sessionStorage.getItem(chatKey) : chatKey);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [arrivingReply, setArrivingReply] = useState<string | null>(null);
   const [pending, setPending] = useState<Submission | null>(null);
   const [stage, setStage] = useState<keyof typeof stages>("thinking");
   const [draft, setDraft] = useState("");
@@ -206,7 +207,9 @@ function Chat({onExit, chatKey, inFlight, onSaved}: {
       setPending(turn);
       const data = await sendTurn(turn, setStage);
       setStage("restoring");
-      setMessages((await api("runs/" + data.run_id)).messages);
+      const history = (await api("runs/" + data.run_id)).messages;
+      setArrivingReply(turn.client_request_id);
+      setMessages(history);
       setPending(null);
       sessionStorage.removeItem(pendingKey);
       sessionStorage.removeItem(draftKey);
@@ -258,7 +261,12 @@ function Chat({onExit, chatKey, inFlight, onSaved}: {
     <section className="conversation" aria-label="Chat">
       <div className="transcript" ref={log} role="log" aria-label="Run messages">
         {!messages.length && !pending && busy && <p className="empty">Loading run…</p>}
-        {messages.map((m, i) => <div className={"turn " + m.role} key={i}>
+        {messages.map((m, i) => <div className={"turn " + m.role}
+          key={m.client_request_id ? m.role + ":" + m.client_request_id : i}
+          data-arriving={(arrivingReply !== null && m.role === "assistant" && m.client_request_id === arrivingReply) || undefined}
+          onAnimationEnd={e => {
+            if (e.animationName === "reply-arrival" && e.target === e.currentTarget) setArrivingReply(null);
+          }}>
           {m.role === "assistant" ? <AssistantLabel /> : <span className="sr-only">You</span>}
           {m.role === "assistant" ? <AssistantReply content={m.content} reports={m.related_reports} checks={m.tool_results} caseId={m.case_id}/> : <p>{m.content}</p>}
         </div>)}
