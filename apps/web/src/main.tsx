@@ -15,6 +15,7 @@ function AssistantLabel() {
 }
 
 const activityDate = new Intl.DateTimeFormat(undefined, {dateStyle: "medium", timeStyle: "short"});
+const allowMotion = "(prefers-reduced-motion: no-preference)";
 
 function RunHistory({runs, current, disabled}: {runs: Run[]; current: string | null; disabled: boolean}) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -192,6 +193,15 @@ function Chat({onExit, chatKey, inFlight, onSaved}: {
     if (log.current) log.current.scrollTop = log.current.scrollHeight;
   }, [messages, pending, stage]);
 
+  useEffect(() => {
+    const preference = window.matchMedia(allowMotion);
+    const onChange = (event: MediaQueryListEvent) => {
+      if (!event.matches) setArrivingReply(null);
+    };
+    preference.addEventListener("change", onChange);
+    return () => preference.removeEventListener("change", onChange);
+  }, []);
+
   async function send(event: FormEvent) {
     event.preventDefault();
     const message = draft;
@@ -208,7 +218,7 @@ function Chat({onExit, chatKey, inFlight, onSaved}: {
       const data = await sendTurn(turn, setStage);
       setStage("restoring");
       const history = (await api("runs/" + data.run_id)).messages;
-      setArrivingReply(turn.client_request_id);
+      setArrivingReply(window.matchMedia(allowMotion).matches ? turn.client_request_id : null);
       setMessages(history);
       setPending(null);
       sessionStorage.removeItem(pendingKey);
